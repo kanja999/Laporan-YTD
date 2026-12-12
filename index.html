@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b5d57">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Laporan Sales Makassar</title>
+<style>
+:root{
+  --ink:#16241f; --muted:#5d6b65; --paper:#f3f0e8; --card:#fffdf8; --line:#e2ddd0;
+  --accent:#0b5d57; --accent-ink:#ffffff; --accent-soft:#dcefe9;
+  --ok:#157a4b; --mid:#b7791f; --low:#c2432f; --low-soft:#f8e1dc; --mid-soft:#f6ead2; --ok-soft:#dcefe3;
+  --shadow:0 1px 2px rgba(22,36,31,.06),0 4px 14px rgba(22,36,31,.06);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#e8efe9;--muted:#9fb0a8;--paper:#101a17;--card:#17241f;--line:#26362f;
+    --accent:#5cc7b4;--accent-ink:#06211c;--accent-soft:#1b3a33;
+    --ok:#62d395;--mid:#e5b358;--low:#f0866f;--low-soft:#3a211c;--mid-soft:#3a2f17;--ok-soft:#173326;
+    --shadow:0 1px 2px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.4}
+body{min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--ink)}
+.num{font-variant-numeric:tabular-nums}
+.serif{font-family:var(--serif)}
+
+/* ---------- login ---------- */
+.login{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;max-width:420px;margin:0 auto}
+.mark{width:54px;height:54px;border-radius:15px;background:var(--accent);display:grid;place-items:center;margin-bottom:18px}
+.mark svg{width:30px;height:30px;stroke:var(--accent-ink)}
+.login h1{font-family:var(--serif);font-size:1.9rem;line-height:1.1;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+.login p{color:var(--muted);margin:0 0 22px}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:.78rem;font-weight:700;margin-bottom:5px;letter-spacing:.02em;color:var(--muted);text-transform:uppercase}
+.field input{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.field input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line);margin-top:10px}
+.err{color:var(--low);font-weight:600;font-size:.88rem;margin:4px 0 10px}
+
+/* ---------- shell ---------- */
+header.top{position:sticky;top:0;z-index:20;background:var(--paper);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.12rem;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--sans);font-weight:500;font-size:.7rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.link{background:none;border:0;color:var(--accent);font-weight:700;font-size:.82rem;padding:6px 2px}
+.chip-warn{display:inline-block;background:var(--mid-soft);color:var(--mid);border-radius:999px;padding:2px 9px;font-size:.7rem;font-weight:700;margin-left:6px}
+.controls{margin-bottom:12px}
+.period{display:flex;align-items:center;gap:6px}
+.period .nav{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);font-size:1.1rem;line-height:1}
+.period .label{flex:1;text-align:center;font-family:var(--serif);font-weight:700;font-size:1.05rem;position:relative;padding:8px;border-radius:11px;border:1.5px solid var(--line);background:var(--card)}
+.period .label input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+main{padding:12px 14px calc(88px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+nav.bar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.bar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:var(--muted);font-size:.7rem;font-weight:600;border-radius:12px}
+nav.bar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.bar button.on{color:var(--accent);background:var(--accent-soft)}
+
+/* ---------- components ---------- */
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:9px;font-weight:700;font-size:.84rem;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:var(--shadow)}
+.kpi.wide{grid-column:1/-1}
+.kpi .k{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-family:var(--serif);font-weight:700;font-size:1.45rem;margin-top:2px;letter-spacing:-.01em}
+.kpi.wide .v{font-size:1.8rem}
+.kpi .s{font-size:.78rem;color:var(--muted);margin-top:1px}
+.neg{color:var(--low)} .pos{color:var(--ok)}
+.chart{display:flex;gap:4px;align-items:flex-end;height:132px;margin:2px 0 14px;padding:10px 6px 4px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.chart .col{flex:1;height:100%;border:0;background:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:0;min-width:0}
+.chart .col i{display:block;width:100%;max-width:22px;background:var(--accent);border-radius:5px 5px 2px 2px;min-height:2px;opacity:.85}
+.chart .col span{font-size:.62rem;color:var(--muted);font-weight:700}
+.chart .col b{font-size:.56rem;color:var(--muted);font-weight:600;height:11px;overflow:hidden}
+.search{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px}
+.chips{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.chips button,.chips select{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chips select{padding-right:8px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row:active{background:var(--accent-soft)}
+.r-main{flex:1;min-width:0}
+.r-title{font-weight:650;font-size:.92rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.r-sub{font-size:.76rem;color:var(--muted);margin-top:1px}
+.r-end{text-align:right;flex:none}
+.r-end b{display:block;font-size:.92rem}
+.r-end small{color:var(--muted);font-size:.72rem}
+.tag{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);vertical-align:1px;margin-left:5px}
+.tag.mk{background:var(--mid-soft);color:var(--mid)}
+.meter{height:6px;background:var(--line);border-radius:99px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px}
+.lvl-ok{background:var(--ok)} .lvl-mid{background:var(--mid)} .lvl-low{background:var(--low)} .lvl-na{background:var(--muted);opacity:.4}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.mid{background:var(--mid-soft);color:var(--mid)} .pill.low{background:var(--low-soft);color:var(--low)} .pill.na{background:var(--line);color:var(--muted)}
+.section{font-family:var(--serif);font-weight:700;font-size:1.02rem;margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.section small{font-family:var(--sans);font-weight:600;font-size:.74rem;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px 18px}
+.empty b{display:block;color:var(--ink);font-family:var(--serif);font-size:1.1rem;margin-bottom:4px}
+.skel{height:64px;border-radius:14px;margin-bottom:10px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.banner{background:var(--mid-soft);color:var(--mid);border-radius:12px;padding:9px 12px;font-weight:700;font-size:.82rem;margin-bottom:12px}
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.hero .k{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.hero .big{font-family:var(--serif);font-size:2.7rem;font-weight:700;line-height:1;margin:4px 0 6px}
+.hero .s{font-size:.82rem;opacity:.9}
+details.raw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:14px}
+details.raw summary{font-weight:700;font-size:.85rem;cursor:pointer}
+details.raw pre{white-space:pre-wrap;word-break:break-word;font-size:.7rem;max-height:320px;overflow:auto;margin:8px 0 0;color:var(--muted)}
+
+/* ---------- bottom sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(10,20,17,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:720px;max-height:88dvh;border-radius:20px 20px 0 0;overflow:auto;padding:8px 14px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+.sheet h2{font-family:var(--serif);font-size:1.25rem;line-height:1.2;margin:0 0 2px}
+.sheet .sub{color:var(--muted);font-size:.8rem;margin-bottom:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:.84rem;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tbl tr:last-child td{border-bottom:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:999px;font-size:.82rem;font-weight:600;z-index:60;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   KONFIGURASI
+   Koleksi Firestore yang dibaca PWA ini:
+     salesOutlet/{YYYY-MM}_{kodeOutlet}   -> Sales Per Outlet (1 dokumen = 1 outlet 1 bulan)
+     ytd/{YYYY-MM}                        -> Laporan YTD Lengkap
+     prediksi/{YYYY-MM}                   -> Report Prediksi
+   ===================================================================== */
+const FB_CONFIG = {
+  apiKey: "AIzaSyC9kOdQke23IBBAGLzovj2qI2NReK5lnmk",
+  authDomain: "makassar-3.firebaseapp.com",
+  projectId: "makassar-3",
+  storageBucket: "makassar-3.firebasestorage.app",
+  messagingSenderId: "1046634038305",
+  appId: "1:1046634038305:web:7e1f448f7768db7ff14f60"
+};
+const DEMO = {"sales":[{"bulan":"2026-01","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"2623061041223","tanggal":"2026-01-26","qty":10,"value":270000},{"produk":"CARMED 20","dist":"SST","cabang":"UJP","faktur":"2623061009112","tanggal":"2026-01-19","qty":8,"value":329480}]},{"bulan":"2026-01","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"NIACEF GEL","dist":"AMS","cabang":"UJP","faktur":"2623061058511","tanggal":"2026-01-19","qty":11,"value":347600},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"UJP","faktur":"INVMKS261280174","tanggal":"2026-01-15","qty":1,"value":40200},{"produk":"NIACEF GEL","dist":"AMS","cabang":"UJP","faktur":"2623121805551","tanggal":"2026-01-19","qty":-11,"value":-347600}]},{"bulan":"2026-01","outlet":"APOTEK BALLA MEDIKA JENEPONTO","kodeOutlet":"200422","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"INVMKS261221905","tanggal":"2026-01-28","qty":7,"value":107800},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"2623061072218","tanggal":"2026-01-05","qty":5,"value":135000},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"2623061019881","tanggal":"2026-01-13","qty":11,"value":442200},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"2623121690505","tanggal":"2026-01-28","qty":-7,"value":-107800}]},{"bulan":"2026-01","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"CARMED 20","dist":"AMS","cabang":"UJP","faktur":"INVMKS261219194","tanggal":"2026-01-09","qty":3,"value":123555},{"produk":"CARMED 20","dist":"SST","cabang":"UJP","faktur":"2623061090604","tanggal":"2026-01-11","qty":10,"value":411850},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"INVMKS261213670","tanggal":"2026-01-13","qty":7,"value":189000},{"produk":"KETOMED CRM","dist":"SST","cabang":"MKR","faktur":"2623061057853","tanggal":"2026-01-03","qty":4,"value":114920},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"INVMKS261274389","tanggal":"2026-01-02","qty":10,"value":402000}]},{"bulan":"2026-01","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"UJP","faktur":"INVMKS261233163","tanggal":"2026-01-13","qty":10,"value":272000},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"UJP","faktur":"2623061061178","tanggal":"2026-01-04","qty":2,"value":42400}]},{"bulan":"2026-01","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 5","dist":"AMS","cabang":"MKR","faktur":"2623061026997","tanggal":"2026-01-06","qty":12,"value":254400},{"produk":"DESOLEX OINT","dist":"SST","cabang":"UJP","faktur":"2623061084368","tanggal":"2026-01-25","qty":1,"value":27000},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"INVMKS261229301","tanggal":"2026-01-06","qty":6,"value":162000},{"produk":"CARMED 20","dist":"SST","cabang":"MKR","faktur":"INVMKS261252618","tanggal":"2026-01-26","qty":4,"value":164740}]},{"bulan":"2026-02","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED CRM","dist":"AMS","cabang":"UJP","faktur":"INVMKS261290870","tanggal":"2026-02-16","qty":5,"value":143650},{"produk":"VITACID CRM 0,05%","dist":"AMS","cabang":"MKR","faktur":"INVMKS261229833","tanggal":"2026-02-03","qty":6,"value":241200}]},{"bulan":"2026-02","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED CRM","dist":"SST","cabang":"MKR","faktur":"INVMKS261284396","tanggal":"2026-02-21","qty":8,"value":229840},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"INVMKS261223499","tanggal":"2026-02-25","qty":12,"value":184800},{"produk":"KETOMED SS","dist":"SST","cabang":"MKR","faktur":"INVMKS261297532","tanggal":"2026-02-13","qty":12,"value":562800},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"UJP","faktur":"INVMKS261261094","tanggal":"2026-02-01","qty":3,"value":143400},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"2623061002904","tanggal":"2026-02-18","qty":3,"value":120600},{"produk":"DESOLEX OINT","dist":"SST","cabang":"MKR","faktur":"INVMKS261225633","tanggal":"2026-02-05","qty":12,"value":324000}]},{"bulan":"2026-02","outlet":"APOTEK BALLA MEDIKA JENEPONTO","kodeOutlet":"200422","kodeCabang":"17","kodeArea":"20","items":[{"produk":"CARMED 20","dist":"SST","cabang":"UJP","faktur":"2623061017280","tanggal":"2026-02-09","qty":6,"value":247110},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"MKR","faktur":"2623061067832","tanggal":"2026-02-19","qty":11,"value":233200},{"produk":"DESOLEX OINT","dist":"SST","cabang":"MKR","faktur":"2623061057788","tanggal":"2026-02-17","qty":3,"value":81000}]},{"bulan":"2026-02","outlet":"APOTEK CONTOH 2/GOWA","kodeOutlet":"900002","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"2623061069663","tanggal":"2026-02-11","qty":1,"value":27000},{"produk":"DESOLEX OINT","dist":"SST","cabang":"UJP","faktur":"INVMKS261205631","tanggal":"2026-02-08","qty":1,"value":27000}]},{"bulan":"2026-02","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 5","dist":"SST","cabang":"UJP","faktur":"2623061079547","tanggal":"2026-02-20","qty":6,"value":127200},{"produk":"BENZOLAC 5","dist":"SST","cabang":"UJP","faktur":"2623061066652","tanggal":"2026-02-18","qty":9,"value":190800}]},{"bulan":"2026-03","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 5","dist":"AMS","cabang":"MKR","faktur":"INVMKS261258049","tanggal":"2026-03-14","qty":3,"value":63600},{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"MKR","faktur":"INVMKS261239785","tanggal":"2026-03-03","qty":7,"value":190400},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"2623061061407","tanggal":"2026-03-09","qty":3,"value":120600}]},{"bulan":"2026-03","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"UJP","faktur":"2623061053028","tanggal":"2026-03-14","qty":12,"value":573600},{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261248066","tanggal":"2026-03-11","qty":6,"value":163200},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"2623061050476","tanggal":"2026-03-15","qty":8,"value":216000}]},{"bulan":"2026-03","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED SS","dist":"AMS","cabang":"MKR","faktur":"INVMKS261223896","tanggal":"2026-03-09","qty":2,"value":93800},{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"UJP","faktur":"2623061053308","tanggal":"2026-03-27","qty":11,"value":169400},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"UJP","faktur":"INVMKS261290304","tanggal":"2026-03-09","qty":2,"value":80400}]},{"bulan":"2026-03","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED SS","dist":"SST","cabang":"UJP","faktur":"2623061029251","tanggal":"2026-03-03","qty":5,"value":234500},{"produk":"KETOMED SS","dist":"AMS","cabang":"UJP","faktur":"INVMKS261272591","tanggal":"2026-03-01","qty":8,"value":375200}]},{"bulan":"2026-03","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"MKR","faktur":"INVMKS261240993","tanggal":"2026-03-02","qty":5,"value":239000},{"produk":"NIACEF GEL","dist":"AMS","cabang":"MKR","faktur":"2623061035557","tanggal":"2026-03-17","qty":8,"value":252800}]},{"bulan":"2026-04","outlet":"APOTEK BALLA MEDIKA JENEPONTO","kodeOutlet":"200422","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"2623061014030","tanggal":"2026-04-08","qty":8,"value":216000},{"produk":"DESOLEX OINT","dist":"SST","cabang":"UJP","faktur":"INVMKS261228304","tanggal":"2026-04-17","qty":7,"value":189000},{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"2623061053144","tanggal":"2026-04-24","qty":12,"value":326400}]},{"bulan":"2026-04","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"MKR","faktur":"INVMKS261250022","tanggal":"2026-04-02","qty":3,"value":46200},{"produk":"NIACEF GEL","dist":"AMS","cabang":"MKR","faktur":"INVMKS261235363","tanggal":"2026-04-15","qty":1,"value":31600},{"produk":"NIACEF GEL","dist":"AMS","cabang":"MKR","faktur":"2623061071806","tanggal":"2026-04-11","qty":6,"value":189600},{"produk":"KETOMED CRM","dist":"AMS","cabang":"UJP","faktur":"INVMKS261200240","tanggal":"2026-04-07","qty":5,"value":143650},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"MKR","faktur":"2623121292479","tanggal":"2026-04-02","qty":-3,"value":-46200}]},{"bulan":"2026-04","outlet":"APOTEK CONTOH 2/GOWA","kodeOutlet":"900002","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"MKR","faktur":"INVMKS261234725","tanggal":"2026-04-25","qty":9,"value":244800},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"MKR","faktur":"INVMKS261239375","tanggal":"2026-04-02","qty":10,"value":154000},{"produk":"KETOMED SS","dist":"AMS","cabang":"UJP","faktur":"2623061020449","tanggal":"2026-04-17","qty":10,"value":469000}]},{"bulan":"2026-04","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"CARMED 20","dist":"AMS","cabang":"MKR","faktur":"INVMKS261293817","tanggal":"2026-04-05","qty":11,"value":453035},{"produk":"DESOLEX OINT","dist":"SST","cabang":"MKR","faktur":"2623061002207","tanggal":"2026-04-19","qty":9,"value":243000},{"produk":"KETOMED CRM","dist":"AMS","cabang":"UJP","faktur":"2623061013851","tanggal":"2026-04-05","qty":1,"value":28730},{"produk":"DESOLEX OINT","dist":"SST","cabang":"UJP","faktur":"INVMKS261269757","tanggal":"2026-04-21","qty":1,"value":27000}]},{"bulan":"2026-05","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"2623061008757","tanggal":"2026-05-03","qty":9,"value":243000},{"produk":"KETOMED SS","dist":"SST","cabang":"UJP","faktur":"2623061026998","tanggal":"2026-05-08","qty":5,"value":234500}]},{"bulan":"2026-05","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"NIACEF GEL","dist":"SST","cabang":"MKR","faktur":"2623061026090","tanggal":"2026-05-20","qty":1,"value":31600},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"2623061040000","tanggal":"2026-05-21","qty":5,"value":201000},{"produk":"BENZOLAC 5","dist":"SST","cabang":"MKR","faktur":"INVMKS261288180","tanggal":"2026-05-16","qty":1,"value":21200},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"UJP","faktur":"2623061061004","tanggal":"2026-05-23","qty":5,"value":106000},{"produk":"KETOMED SS","dist":"AMS","cabang":"MKR","faktur":"INVMKS261211353","tanggal":"2026-05-07","qty":9,"value":422100}]},{"bulan":"2026-05","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"NIACEF GEL","dist":"SST","cabang":"MKR","faktur":"2623061027718","tanggal":"2026-05-07","qty":7,"value":221200},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"UJP","faktur":"INVMKS261247227","tanggal":"2026-05-17","qty":12,"value":573600},{"produk":"KETOMED SS","dist":"AMS","cabang":"MKR","faktur":"INVMKS261263819","tanggal":"2026-05-12","qty":12,"value":562800},{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"MKR","faktur":"2623061053239","tanggal":"2026-05-16","qty":1,"value":47800},{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"UJP","faktur":"INVMKS261243527","tanggal":"2026-05-13","qty":6,"value":92400}]},{"bulan":"2026-05","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"UJP","faktur":"2623061038088","tanggal":"2026-05-01","qty":12,"value":326400},{"produk":"KETOMED SS","dist":"SST","cabang":"UJP","faktur":"2623061077324","tanggal":"2026-05-13","qty":7,"value":328300}]},{"bulan":"2026-05","outlet":"APOTEK CONTOH 2/GOWA","kodeOutlet":"900002","kodeCabang":"17","kodeArea":"20","items":[{"produk":"NIACEF GEL","dist":"SST","cabang":"MKR","faktur":"2623061037537","tanggal":"2026-05-02","qty":2,"value":63200},{"produk":"NIACEF GEL","dist":"AMS","cabang":"MKR","faktur":"INVMKS261249035","tanggal":"2026-05-17","qty":7,"value":221200}]},{"bulan":"2026-05","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"INVMKS261296090","tanggal":"2026-05-24","qty":4,"value":108000},{"produk":"CARMED 20","dist":"SST","cabang":"MKR","faktur":"2623061063745","tanggal":"2026-05-21","qty":3,"value":123555},{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"UJP","faktur":"INVMKS261239129","tanggal":"2026-05-14","qty":8,"value":382400},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"MKR","faktur":"INVMKS261273149","tanggal":"2026-05-08","qty":11,"value":169400},{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"MKR","faktur":"INVMKS261265715","tanggal":"2026-05-06","qty":11,"value":525800},{"produk":"BENZOLAC 5","dist":"SST","cabang":"MKR","faktur":"INVMKS261218397","tanggal":"2026-05-25","qty":6,"value":127200},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"2623121358567","tanggal":"2026-05-24","qty":-4,"value":-108000}]},{"bulan":"2026-06","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"UJP","faktur":"2623061026595","tanggal":"2026-06-09","qty":6,"value":163200},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"2623061049496","tanggal":"2026-06-24","qty":7,"value":107800},{"produk":"KETOMED CRM","dist":"SST","cabang":"MKR","faktur":"2623061047304","tanggal":"2026-06-09","qty":8,"value":229840},{"produk":"KETOMED SS","dist":"AMS","cabang":"UJP","faktur":"INVMKS261284745","tanggal":"2026-06-08","qty":5,"value":234500}]},{"bulan":"2026-06","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"MKR","faktur":"2623061062132","tanggal":"2026-06-14","qty":1,"value":47800},{"produk":"KETOMED SS","dist":"AMS","cabang":"MKR","faktur":"2623061061461","tanggal":"2026-06-27","qty":7,"value":328300}]},{"bulan":"2026-06","outlet":"APOTEK BALLA MEDIKA JENEPONTO","kodeOutlet":"200422","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"2623061094699","tanggal":"2026-06-04","qty":11,"value":297000},{"produk":"DESOLEX OINT","dist":"SST","cabang":"UJP","faktur":"2623061030584","tanggal":"2026-06-01","qty":1,"value":27000},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"MKR","faktur":"2623061057434","tanggal":"2026-06-09","qty":11,"value":525800},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"2623121549912","tanggal":"2026-06-04","qty":-11,"value":-297000}]},{"bulan":"2026-06","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"UJP","faktur":"2623061000250","tanggal":"2026-06-08","qty":5,"value":77000},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"MKR","faktur":"2623061031866","tanggal":"2026-06-11","qty":5,"value":106000},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"2623061092460","tanggal":"2026-06-01","qty":4,"value":108000},{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"UJP","faktur":"2623121522517","tanggal":"2026-06-08","qty":-5,"value":-77000}]},{"bulan":"2026-06","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED SS","dist":"SST","cabang":"UJP","faktur":"2623061048625","tanggal":"2026-06-08","qty":5,"value":234500},{"produk":"KETOMED CRM","dist":"AMS","cabang":"MKR","faktur":"2623061047589","tanggal":"2026-06-11","qty":12,"value":344760},{"produk":"KETOMED CRM","dist":"SST","cabang":"UJP","faktur":"2623061008938","tanggal":"2026-06-24","qty":5,"value":143650},{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"2623061030352","tanggal":"2026-06-25","qty":5,"value":136000},{"produk":"NIACEF GEL","dist":"SST","cabang":"MKR","faktur":"2623061065080","tanggal":"2026-06-04","qty":5,"value":158000}]},{"bulan":"2026-06","outlet":"APOTEK CONTOH 2/GOWA","kodeOutlet":"900002","kodeCabang":"17","kodeArea":"20","items":[{"produk":"CARMED 20","dist":"SST","cabang":"UJP","faktur":"INVMKS261203197","tanggal":"2026-06-13","qty":3,"value":123555},{"produk":"KETOMED CRM","dist":"AMS","cabang":"MKR","faktur":"INVMKS261259035","tanggal":"2026-06-02","qty":12,"value":344760}]},{"bulan":"2026-06","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"2623061097920","tanggal":"2026-06-21","qty":3,"value":81600},{"produk":"NIACEF GEL","dist":"AMS","cabang":"UJP","faktur":"INVMKS261249105","tanggal":"2026-06-24","qty":11,"value":347600},{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"UJP","faktur":"INVMKS261210685","tanggal":"2026-06-01","qty":2,"value":95600},{"produk":"KETOMED SS","dist":"AMS","cabang":"UJP","faktur":"INVMKS261246844","tanggal":"2026-06-25","qty":9,"value":422100},{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"2623121739516","tanggal":"2026-06-21","qty":-3,"value":-81600}]},{"bulan":"2026-07","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"INVMKS261296741","tanggal":"2026-07-07","qty":8,"value":216000},{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"UJP","faktur":"2623061053154","tanggal":"2026-07-26","qty":4,"value":61600},{"produk":"KETOMED CRM","dist":"AMS","cabang":"MKR","faktur":"2623061008226","tanggal":"2026-07-03","qty":8,"value":229840},{"produk":"KETOMED SS","dist":"SST","cabang":"UJP","faktur":"INVMKS261244005","tanggal":"2026-07-11","qty":10,"value":469000}]},{"bulan":"2026-07","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"NIACEF GEL","dist":"SST","cabang":"MKR","faktur":"2623061083197","tanggal":"2026-07-24","qty":1,"value":31600},{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"UJP","faktur":"2623061061145","tanggal":"2026-07-16","qty":2,"value":54400},{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"UJP","faktur":"2623061024078","tanggal":"2026-07-05","qty":8,"value":123200},{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"UJP","faktur":"INVMKS261241983","tanggal":"2026-07-08","qty":10,"value":478000}]},{"bulan":"2026-07","outlet":"APOTEK BALLA MEDIKA JENEPONTO","kodeOutlet":"200422","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"MKR","faktur":"INVMKS261253545","tanggal":"2026-07-25","qty":7,"value":190400},{"produk":"BENZOLAC 5","dist":"SST","cabang":"MKR","faktur":"INVMKS261256009","tanggal":"2026-07-18","qty":9,"value":190800},{"produk":"NIACEF GEL","dist":"AMS","cabang":"UJP","faktur":"INVMKS261255289","tanggal":"2026-07-03","qty":10,"value":316000},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"MKR","faktur":"INVMKS261281404","tanggal":"2026-07-05","qty":4,"value":191200},{"produk":"NIACEF GEL","dist":"AMS","cabang":"UJP","faktur":"2623061048986","tanggal":"2026-07-09","qty":5,"value":158000},{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261230967","tanggal":"2026-07-08","qty":8,"value":217600}]},{"bulan":"2026-07","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED SS","dist":"SST","cabang":"MKR","faktur":"2623061066596","tanggal":"2026-07-09","qty":7,"value":328300},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"UJP","faktur":"INVMKS261230392","tanggal":"2026-07-04","qty":1,"value":21200},{"produk":"KETOMED CRM","dist":"SST","cabang":"MKR","faktur":"INVMKS261224947","tanggal":"2026-07-08","qty":5,"value":143650},{"produk":"VITACID CRM 0,05%","dist":"AMS","cabang":"MKR","faktur":"INVMKS261279141","tanggal":"2026-07-28","qty":9,"value":361800},{"produk":"KETOMED SS","dist":"SST","cabang":"MKR","faktur":"2623121625106","tanggal":"2026-07-09","qty":-7,"value":-328300}]},{"bulan":"2026-07","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261205888","tanggal":"2026-07-12","qty":1,"value":27200},{"produk":"KETOMED CRM","dist":"SST","cabang":"UJP","faktur":"2623061026765","tanggal":"2026-07-24","qty":10,"value":287300},{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"MKR","faktur":"INVMKS261241020","tanggal":"2026-07-12","qty":11,"value":169400},{"produk":"KETOMED CRM","dist":"SST","cabang":"UJP","faktur":"INVMKS261253599","tanggal":"2026-07-18","qty":8,"value":229840}]},{"bulan":"2026-07","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"INVMKS261237232","tanggal":"2026-07-09","qty":12,"value":184800},{"produk":"KETOMED CRM","dist":"AMS","cabang":"UJP","faktur":"2623061046916","tanggal":"2026-07-24","qty":5,"value":143650},{"produk":"KETOMED CRM","dist":"AMS","cabang":"MKR","faktur":"INVMKS261295524","tanggal":"2026-07-21","qty":6,"value":172380}]},{"bulan":"2026-08","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"INVMKS261275832","tanggal":"2026-08-27","qty":2,"value":30800},{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"MKR","faktur":"INVMKS261218777","tanggal":"2026-08-01","qty":3,"value":143400},{"produk":"CARMED 20","dist":"SST","cabang":"UJP","faktur":"2623061022603","tanggal":"2026-08-12","qty":10,"value":411850}]},{"bulan":"2026-08","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED SS","dist":"AMS","cabang":"MKR","faktur":"2623061025965","tanggal":"2026-08-16","qty":7,"value":328300},{"produk":"KETOMED CRM","dist":"AMS","cabang":"MKR","faktur":"INVMKS261283509","tanggal":"2026-08-11","qty":8,"value":229840}]},{"bulan":"2026-08","outlet":"APOTEK BALLA MEDIKA JENEPONTO","kodeOutlet":"200422","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"2623061025804","tanggal":"2026-08-13","qty":10,"value":272000},{"produk":"CARMED 20","dist":"SST","cabang":"UJP","faktur":"INVMKS261267981","tanggal":"2026-08-02","qty":4,"value":164740},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"INVMKS261295111","tanggal":"2026-08-05","qty":2,"value":80400}]},{"bulan":"2026-08","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"VITACID CRM 0,05%","dist":"AMS","cabang":"UJP","faktur":"2623061072196","tanggal":"2026-08-13","qty":2,"value":80400},{"produk":"NIACEF GEL","dist":"AMS","cabang":"UJP","faktur":"INVMKS261286455","tanggal":"2026-08-08","qty":10,"value":316000}]},{"bulan":"2026-08","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"UJP","faktur":"2623061060168","tanggal":"2026-08-25","qty":8,"value":217600},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"MKR","faktur":"INVMKS261256539","tanggal":"2026-08-03","qty":2,"value":30800},{"produk":"BENZOLAC 5","dist":"SST","cabang":"MKR","faktur":"2623061005428","tanggal":"2026-08-17","qty":9,"value":190800},{"produk":"VITACID CRM 0,05%","dist":"AMS","cabang":"MKR","faktur":"INVMKS261298673","tanggal":"2026-08-17","qty":12,"value":482400},{"produk":"KETOMED CRM","dist":"SST","cabang":"MKR","faktur":"2623061014463","tanggal":"2026-08-20","qty":2,"value":57460}]},{"bulan":"2026-09","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"INVMKS261299213","tanggal":"2026-09-27","qty":2,"value":54400},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"UJP","faktur":"2623061059921","tanggal":"2026-09-09","qty":10,"value":402000},{"produk":"DESOLEX OINT","dist":"SST","cabang":"UJP","faktur":"2623061080822","tanggal":"2026-09-07","qty":8,"value":216000}]},{"bulan":"2026-09","outlet":"APOTEK BALLA MEDIKA JENEPONTO","kodeOutlet":"200422","kodeCabang":"17","kodeArea":"20","items":[{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"2623061034747","tanggal":"2026-09-06","qty":7,"value":281400},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"UJP","faktur":"2623061090373","tanggal":"2026-09-18","qty":8,"value":321600},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"INVMKS261248788","tanggal":"2026-09-28","qty":11,"value":297000},{"produk":"VITACID CRM 0,05%","dist":"AMS","cabang":"MKR","faktur":"INVMKS261210767","tanggal":"2026-09-05","qty":10,"value":402000},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"2623121779716","tanggal":"2026-09-06","qty":-7,"value":-281400}]},{"bulan":"2026-09","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"2623061076891","tanggal":"2026-09-10","qty":5,"value":135000},{"produk":"KETOMED CRM","dist":"AMS","cabang":"UJP","faktur":"INVMKS261282101","tanggal":"2026-09-05","qty":4,"value":114920},{"produk":"DESOLEX OINT","dist":"SST","cabang":"MKR","faktur":"INVMKS261229887","tanggal":"2026-09-02","qty":6,"value":162000},{"produk":"KETOMED CRM","dist":"AMS","cabang":"MKR","faktur":"INVMKS261214041","tanggal":"2026-09-19","qty":1,"value":28730}]},{"bulan":"2026-09","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"MKR","faktur":"2623061020891","tanggal":"2026-09-20","qty":6,"value":163200},{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261208445","tanggal":"2026-09-05","qty":12,"value":326400},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"INVMKS261273805","tanggal":"2026-09-01","qty":5,"value":77000}]},{"bulan":"2026-09","outlet":"APOTEK CONTOH 2/GOWA","kodeOutlet":"900002","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261269768","tanggal":"2026-09-01","qty":3,"value":81600},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"MKR","faktur":"INVMKS261213851","tanggal":"2026-09-06","qty":4,"value":191200},{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"MKR","faktur":"2623061084339","tanggal":"2026-09-07","qty":7,"value":334600},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"INVMKS261206455","tanggal":"2026-09-03","qty":5,"value":135000},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"MKR","faktur":"2623061010648","tanggal":"2026-09-24","qty":7,"value":107800},{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"UJP","faktur":"2623121110396","tanggal":"2026-09-01","qty":-3,"value":-81600}]},{"bulan":"2026-09","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED SS","dist":"SST","cabang":"UJP","faktur":"2623061034611","tanggal":"2026-09-24","qty":6,"value":281400},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"2623061068682","tanggal":"2026-09-14","qty":11,"value":297000}]},{"bulan":"2026-10","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED SS","dist":"SST","cabang":"MKR","faktur":"INVMKS261231047","tanggal":"2026-10-01","qty":9,"value":422100},{"produk":"VITACID CRM 0,05%","dist":"AMS","cabang":"UJP","faktur":"INVMKS261231448","tanggal":"2026-10-13","qty":4,"value":160800},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"MKR","faktur":"INVMKS261203575","tanggal":"2026-10-23","qty":9,"value":190800}]},{"bulan":"2026-10","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"MKR","faktur":"INVMKS261222584","tanggal":"2026-10-19","qty":10,"value":154000},{"produk":"KETOMED CRM","dist":"AMS","cabang":"MKR","faktur":"2623061021308","tanggal":"2026-10-04","qty":2,"value":57460},{"produk":"KETOMED CRM","dist":"SST","cabang":"MKR","faktur":"INVMKS261284450","tanggal":"2026-10-02","qty":1,"value":28730}]},{"bulan":"2026-10","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"INVMKS261299160","tanggal":"2026-10-22","qty":9,"value":244800},{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261204612","tanggal":"2026-10-07","qty":4,"value":108800},{"produk":"BENZOLAC 5","dist":"SST","cabang":"UJP","faktur":"INVMKS261299369","tanggal":"2026-10-05","qty":2,"value":42400},{"produk":"VITACID CRM 0,05%","dist":"AMS","cabang":"UJP","faktur":"INVMKS261246093","tanggal":"2026-10-14","qty":6,"value":241200},{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"2623121796763","tanggal":"2026-10-22","qty":-9,"value":-244800}]},{"bulan":"2026-10","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"CARMED 20","dist":"SST","cabang":"UJP","faktur":"2623061081138","tanggal":"2026-10-16","qty":9,"value":370665},{"produk":"KETOMED CRM","dist":"AMS","cabang":"MKR","faktur":"2623061045553","tanggal":"2026-10-17","qty":7,"value":201110},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"2623061012013","tanggal":"2026-10-07","qty":10,"value":270000},{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"MKR","faktur":"INVMKS261298471","tanggal":"2026-10-17","qty":1,"value":15400}]},{"bulan":"2026-10","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 5","dist":"AMS","cabang":"MKR","faktur":"2623061067620","tanggal":"2026-10-12","qty":10,"value":212000},{"produk":"NIACEF GEL","dist":"SST","cabang":"MKR","faktur":"INVMKS261221830","tanggal":"2026-10-23","qty":4,"value":126400},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"UJP","faktur":"2623061082404","tanggal":"2026-10-18","qty":12,"value":254400},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"MKR","faktur":"2623121973608","tanggal":"2026-10-12","qty":-10,"value":-212000}]},{"bulan":"2026-11","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"INVMKS261239833","tanggal":"2026-11-01","qty":11,"value":169400},{"produk":"DESOLEX OINT","dist":"SST","cabang":"UJP","faktur":"INVMKS261282772","tanggal":"2026-11-06","qty":9,"value":243000},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"2623121622947","tanggal":"2026-11-01","qty":-11,"value":-169400}]},{"bulan":"2026-11","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED CRM","dist":"AMS","cabang":"UJP","faktur":"INVMKS261220458","tanggal":"2026-11-19","qty":6,"value":172380},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"MKR","faktur":"2623061033813","tanggal":"2026-11-15","qty":8,"value":382400},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"UJP","faktur":"2623061031287","tanggal":"2026-11-21","qty":8,"value":321600},{"produk":"NIACEF GEL","dist":"SST","cabang":"MKR","faktur":"2623061020362","tanggal":"2026-11-27","qty":12,"value":379200},{"produk":"VITACID CRM 0,05%","dist":"AMS","cabang":"MKR","faktur":"INVMKS261231060","tanggal":"2026-11-17","qty":10,"value":402000},{"produk":"NIACEF GEL","dist":"SST","cabang":"MKR","faktur":"INVMKS261286332","tanggal":"2026-11-04","qty":12,"value":379200}]},{"bulan":"2026-11","outlet":"APOTEK BALLA MEDIKA JENEPONTO","kodeOutlet":"200422","kodeCabang":"17","kodeArea":"20","items":[{"produk":"NIACEF GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261283721","tanggal":"2026-11-09","qty":7,"value":221200},{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"INVMKS261252400","tanggal":"2026-11-15","qty":7,"value":190400},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"UJP","faktur":"INVMKS261218687","tanggal":"2026-11-10","qty":11,"value":297000},{"produk":"KETOMED CRM","dist":"AMS","cabang":"MKR","faktur":"2623061056464","tanggal":"2026-11-08","qty":12,"value":344760}]},{"bulan":"2026-11","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"UJP","faktur":"2623061059593","tanggal":"2026-11-06","qty":11,"value":299200},{"produk":"NIACEF GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261255095","tanggal":"2026-11-23","qty":11,"value":347600},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"UJP","faktur":"INVMKS261259763","tanggal":"2026-11-28","qty":5,"value":239000},{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"2623061024094","tanggal":"2026-11-22","qty":11,"value":297000},{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"MKR","faktur":"INVMKS261271319","tanggal":"2026-11-04","qty":8,"value":123200},{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"INVMKS261275408","tanggal":"2026-11-12","qty":9,"value":244800}]},{"bulan":"2026-11","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"SST","cabang":"MKR","faktur":"2623061059988","tanggal":"2026-11-14","qty":6,"value":162000},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"MKR","faktur":"2623061095665","tanggal":"2026-11-25","qty":9,"value":138600},{"produk":"NIACEF GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261201844","tanggal":"2026-11-13","qty":5,"value":158000},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"MKR","faktur":"2623061076144","tanggal":"2026-11-23","qty":11,"value":169400},{"produk":"DESOLEX OINT","dist":"SST","cabang":"MKR","faktur":"2623121777489","tanggal":"2026-11-14","qty":-6,"value":-162000}]},{"bulan":"2026-11","outlet":"APOTEK CONTOH 2/GOWA","kodeOutlet":"900002","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"MKR","faktur":"INVMKS261217047","tanggal":"2026-11-15","qty":7,"value":190400},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"UJP","faktur":"2623061019271","tanggal":"2026-11-18","qty":11,"value":233200},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"UJP","faktur":"2623061016505","tanggal":"2026-11-25","qty":5,"value":106000},{"produk":"MEDIKLIN GEL","dist":"AMS","cabang":"MKR","faktur":"INVMKS261233333","tanggal":"2026-11-23","qty":5,"value":136000},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"MKR","faktur":"2623061036958","tanggal":"2026-11-26","qty":1,"value":21200},{"produk":"NIACEF GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261281805","tanggal":"2026-11-16","qty":6,"value":189600},{"produk":"MEDIKLIN GEL","dist":"SST","cabang":"MKR","faktur":"2623121317896","tanggal":"2026-11-15","qty":-7,"value":-190400}]},{"bulan":"2026-11","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED SS","dist":"AMS","cabang":"MKR","faktur":"2623061018502","tanggal":"2026-11-11","qty":10,"value":469000},{"produk":"KETOMED CRM","dist":"SST","cabang":"MKR","faktur":"2623061032871","tanggal":"2026-11-03","qty":4,"value":114920}]},{"bulan":"2026-12","outlet":"APOTEK AMALIAH MEDIKA/JENEPON","kodeOutlet":"178962","kodeCabang":"17","kodeArea":"20","items":[{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"2623061070160","tanggal":"2026-12-07","qty":3,"value":120600},{"produk":"DESOLEX OINT","dist":"SST","cabang":"MKR","faktur":"INVMKS261264910","tanggal":"2026-12-27","qty":11,"value":297000},{"produk":"BENZOLAC 5","dist":"AMS","cabang":"MKR","faktur":"2623061034767","tanggal":"2026-12-04","qty":11,"value":233200},{"produk":"MEDIKLIN TR","dist":"AMS","cabang":"MKR","faktur":"2623061063587","tanggal":"2026-12-16","qty":8,"value":382400},{"produk":"BENZOLAC 5","dist":"SST","cabang":"MKR","faktur":"INVMKS261278690","tanggal":"2026-12-16","qty":4,"value":84800}]},{"bulan":"2026-12","outlet":"APOTEK AS SYFA /SINJAI *","kodeOutlet":"53176","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 5","dist":"AMS","cabang":"UJP","faktur":"2623061049246","tanggal":"2026-12-10","qty":11,"value":233200},{"produk":"KETOMED SS","dist":"SST","cabang":"MKR","faktur":"INVMKS261284840","tanggal":"2026-12-21","qty":3,"value":140700},{"produk":"CARMED 20","dist":"SST","cabang":"UJP","faktur":"2623061043413","tanggal":"2026-12-22","qty":1,"value":41185},{"produk":"BENZOLAC 5","dist":"SST","cabang":"UJP","faktur":"INVMKS261254572","tanggal":"2026-12-02","qty":3,"value":63600},{"produk":"KETOMED SS","dist":"SST","cabang":"UJP","faktur":"INVMKS261268983","tanggal":"2026-12-12","qty":11,"value":515900},{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"INVMKS261207010","tanggal":"2026-12-14","qty":6,"value":92400}]},{"bulan":"2026-12","outlet":"APOTEK BALLA MEDIKA JENEPONTO","kodeOutlet":"200422","kodeCabang":"17","kodeArea":"20","items":[{"produk":"DESOLEX OINT","dist":"AMS","cabang":"MKR","faktur":"2623061026777","tanggal":"2026-12-28","qty":5,"value":135000},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"2623061016820","tanggal":"2026-12-11","qty":4,"value":160800},{"produk":"BENZOLAC 2.5","dist":"SST","cabang":"UJP","faktur":"2623061071586","tanggal":"2026-12-18","qty":12,"value":184800},{"produk":"NIACEF GEL","dist":"SST","cabang":"UJP","faktur":"INVMKS261262366","tanggal":"2026-12-01","qty":2,"value":63200}]},{"bulan":"2026-12","outlet":"APOTEK BERKAT ANUGRAH/SELAYAR","kodeOutlet":"45815","kodeCabang":"17","kodeArea":"20","items":[{"produk":"KETOMED SS","dist":"SST","cabang":"MKR","faktur":"2623061060115","tanggal":"2026-12-02","qty":4,"value":187600},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"UJP","faktur":"2623061086046","tanggal":"2026-12-14","qty":1,"value":47800},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"UJP","faktur":"2623061039689","tanggal":"2026-12-18","qty":5,"value":239000},{"produk":"KETOMED CRM","dist":"SST","cabang":"UJP","faktur":"INVMKS261284217","tanggal":"2026-12-01","qty":6,"value":172380},{"produk":"CARMED 20","dist":"AMS","cabang":"UJP","faktur":"2623061055290","tanggal":"2026-12-02","qty":9,"value":370665},{"produk":"KETOMED SS","dist":"SST","cabang":"UJP","faktur":"INVMKS261277690","tanggal":"2026-12-22","qty":1,"value":46900}]},{"bulan":"2026-12","outlet":"APOTEK CONTOH 1/MAROS","kodeOutlet":"900001","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 5","dist":"SST","cabang":"MKR","faktur":"2623061056067","tanggal":"2026-12-05","qty":4,"value":84800},{"produk":"KETOMED SS","dist":"AMS","cabang":"MKR","faktur":"2623061017004","tanggal":"2026-12-07","qty":2,"value":93800}]},{"bulan":"2026-12","outlet":"APOTEK CONTOH 2/GOWA","kodeOutlet":"900002","kodeCabang":"17","kodeArea":"20","items":[{"produk":"MEDIKLIN TR","dist":"SST","cabang":"MKR","faktur":"2623061093626","tanggal":"2026-12-12","qty":1,"value":47800},{"produk":"NIACEF GEL","dist":"AMS","cabang":"MKR","faktur":"2623061060469","tanggal":"2026-12-18","qty":11,"value":347600},{"produk":"KETOMED CRM","dist":"SST","cabang":"UJP","faktur":"INVMKS261285388","tanggal":"2026-12-02","qty":1,"value":28730},{"produk":"NIACEF GEL","dist":"SST","cabang":"UJP","faktur":"2623061063844","tanggal":"2026-12-24","qty":5,"value":158000},{"produk":"VITACID CRM 0,05%","dist":"SST","cabang":"MKR","faktur":"INVMKS261288819","tanggal":"2026-12-24","qty":10,"value":402000}]},{"bulan":"2026-12","outlet":"APOTEK CONTOH 3/TAKALAR","kodeOutlet":"900003","kodeCabang":"17","kodeArea":"20","items":[{"produk":"BENZOLAC 2.5","dist":"AMS","cabang":"UJP","faktur":"2623061059443","tanggal":"2026-12-13","qty":8,"value":123200},{"produk":"NIACEF GEL","dist":"AMS","cabang":"MKR","faktur":"2623061085420","tanggal":"2026-12-02","qty":5,"value":158000},{"produk":"MEDIKLIN TR","dist":"SST","cabang":"UJP","faktur":"INVMKS261256272","tanggal":"2026-12-27","qty":10,"value":478000}]}],"ytd":{"2026-11":{"bulan":"2026-11","totals":{"DE":{"monthlyTarget":59612802,"monthlySales":57471756,"monthlyAch":96.41,"monthlyLastYear":60393120,"monthlyGrowth":-4.84,"ytdTarget":638504726,"ytdSales":599106626,"ytdAch":93.83,"ytdLastYear":505047764.3999999,"ytdGrowth":18.62},"DK":{"monthlyTarget":58762250,"monthlySales":40669880,"monthlyAch":69.21,"monthlyLastYear":68865410,"monthlyGrowth":-40.94,"ytdTarget":638865670,"ytdSales":498201481,"ytdAch":77.98,"ytdLastYear":487441444.4,"ytdGrowth":2.21},"GRAND":{"monthlyTarget":118375052,"monthlySales":98141636,"monthlyAch":82.91,"monthlyLastYear":129258530,"monthlyGrowth":-24.07,"ytdTarget":1277370396,"ytdSales":1097308107,"ytdAch":85.9,"ytdLastYear":992489208.8,"ytdGrowth":10.56}},"produk":[{"produk":"LITRAMED ANAESTHETIC PEEL OFF","divisi":"DE","hna":205000,"monthlyTarget":0,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":0,"ytdSales":13,"ytdAch":0,"ytdLastYear":0,"ytdGrowth":0},{"produk":"BENZOLAC - CL","divisi":"DE","hna":33600,"monthlyTarget":20,"monthlySales":1,"monthlyAch":5,"monthlyLastYear":9,"monthlyGrowth":-88.89,"ytdTarget":220,"ytdSales":102,"ytdAch":46.36,"ytdLastYear":148.8,"ytdGrowth":-31.45},{"produk":"SKIN BRIGHT ANTI AGING GOLD SERUM","divisi":"DE","hna":112500,"monthlyTarget":3,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":27,"ytdSales":0,"ytdAch":0,"ytdLastYear":20,"ytdGrowth":-100},{"produk":"TOPICARE DIAPER CREAM 50","divisi":"DK","hna":55000,"monthlyTarget":0,"monthlySales":2,"monthlyAch":0,"monthlyLastYear":5,"monthlyGrowth":-60,"ytdTarget":11,"ytdSales":11,"ytdAch":100,"ytdLastYear":9,"ytdGrowth":22.22},{"produk":"PARASOL GEL 20 GR","divisi":"DE","hna":21622,"monthlyTarget":0,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":20,"monthlyGrowth":-100,"ytdTarget":0,"ytdSales":30,"ytdAch":0,"ytdLastYear":130,"ytdGrowth":-76.92},{"produk":"HYALUDERM CREAM 15 GR","divisi":"DE","hna":93500,"monthlyTarget":4,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":5,"monthlyGrowth":-100,"ytdTarget":46,"ytdSales":33,"ytdAch":71.74,"ytdLastYear":37,"ytdGrowth":-10.81},{"produk":"DESOLEX OINT","divisi":"DK","hna":27000,"monthlyTarget":0,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":27,"ytdSales":15,"ytdAch":55.56,"ytdLastYear":21,"ytdGrowth":-28.57},{"produk":"VITACID CRM 0,025%","divisi":"DE","hna":27800,"monthlyTarget":86,"monthlySales":13,"monthlyAch":15.12,"monthlyLastYear":90,"monthlyGrowth":-85.56,"ytdTarget":896,"ytdSales":773.6,"ytdAch":86.34,"ytdLastYear":791.2,"ytdGrowth":-2.22},{"produk":"MOFACORT OINT","divisi":"DK","hna":77000,"monthlyTarget":3,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":29,"ytdSales":1,"ytdAch":3.45,"ytdLastYear":0,"ytdGrowth":0},{"produk":"GLIKODERM SOL 35%","divisi":"DE","hna":136400,"monthlyTarget":0,"monthlySales":1,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":8,"ytdSales":2,"ytdAch":25,"ytdLastYear":4,"ytdGrowth":-50},{"produk":"BENZOLAC 2.5","divisi":"DE","hna":15400,"monthlyTarget":82,"monthlySales":26,"monthlyAch":31.71,"monthlyLastYear":67,"monthlyGrowth":-61.19,"ytdTarget":899,"ytdSales":689,"ytdAch":76.64,"ytdLastYear":689,"ytdGrowth":0},{"produk":"VITACID GEL 0.1%","divisi":"DE","hna":75000,"monthlyTarget":0,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":6,"ytdSales":1,"ytdAch":16.67,"ytdLastYear":5,"ytdGrowth":-80},{"produk":"TOPICARE SOOTHING CRM 30","divisi":"DK","hna":72050,"monthlyTarget":4,"monthlySales":6,"monthlyAch":150,"monthlyLastYear":5,"monthlyGrowth":20,"ytdTarget":48,"ytdSales":44,"ytdAch":91.67,"ytdLastYear":30,"ytdGrowth":46.67},{"produk":"HYALUDERM SERUM 15 ML","divisi":"DE","hna":99000,"monthlyTarget":8,"monthlySales":5,"monthlyAch":62.5,"monthlyLastYear":10,"monthlyGrowth":-50,"ytdTarget":91,"ytdSales":25,"ytdAch":27.47,"ytdLastYear":40,"ytdGrowth":-37.5},{"produk":"KLODERMA CRM 5","divisi":"DK","hna":24200,"monthlyTarget":57,"monthlySales":34,"monthlyAch":59.65,"monthlyLastYear":66,"monthlyGrowth":-48.48,"ytdTarget":605,"ytdSales":399,"ytdAch":65.95,"ytdLastYear":373,"ytdGrowth":6.97},{"produk":"MELANOX ES","divisi":"DE","hna":65856,"monthlyTarget":22,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":10,"monthlyGrowth":-100,"ytdTarget":238,"ytdSales":151,"ytdAch":63.45,"ytdLastYear":147,"ytdGrowth":2.72},{"produk":"MEDICORT CRM 10","divisi":"DK","hna":64000,"monthlyTarget":17,"monthlySales":10,"monthlyAch":58.82,"monthlyLastYear":50,"monthlyGrowth":-80,"ytdTarget":188,"ytdSales":99,"ytdAch":52.66,"ytdLastYear":201,"ytdGrowth":-50.75},{"produk":"GLIKODERM SOL 20%","divisi":"DE","hna":85586,"monthlyTarget":0,"monthlySales":1,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":0,"ytdSales":7,"ytdAch":0,"ytdLastYear":4,"ytdGrowth":75},{"produk":"MEDSCAB LOTION 30 GR","divisi":"DK","hna":70200,"monthlyTarget":14,"monthlySales":5,"monthlyAch":35.71,"monthlyLastYear":25,"monthlyGrowth":-80,"ytdTarget":150,"ytdSales":51,"ytdAch":34,"ytdLastYear":141,"ytdGrowth":-63.83},{"produk":"PALENOX GEL","divisi":"DE","hna":62200,"monthlyTarget":6,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":25,"ytdSales":20,"ytdAch":80,"ytdLastYear":10,"ytdGrowth":100},{"produk":"KETOMED SS","divisi":"DK","hna":46900,"monthlyTarget":74,"monthlySales":22,"monthlyAch":29.73,"monthlyLastYear":84,"monthlyGrowth":-73.81,"ytdTarget":808,"ytdSales":727,"ytdAch":89.98,"ytdLastYear":770,"ytdGrowth":-5.58},{"produk":"REGROU FORTE PLUS + 30 ML","divisi":"DE","hna":135000,"monthlyTarget":5,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":15,"ytdSales":0,"ytdAch":0,"ytdLastYear":0,"ytdGrowth":0},{"produk":"ERYMED GEL","divisi":"DE","hna":31600,"monthlyTarget":4,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":44,"ytdSales":34,"ytdAch":77.27,"ytdLastYear":41,"ytdGrowth":-17.07},{"produk":"CARMED 10","divisi":"DK","hna":32500,"monthlyTarget":21,"monthlySales":47,"monthlyAch":223.81,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":232,"ytdSales":376,"ytdAch":162.07,"ytdLastYear":204,"ytdGrowth":84.31},{"produk":"DESOLEX CRM","divisi":"DK","hna":27500,"monthlyTarget":121,"monthlySales":98,"monthlyAch":80.99,"monthlyLastYear":140,"monthlyGrowth":-30,"ytdTarget":1305,"ytdSales":927,"ytdAch":71.03,"ytdLastYear":1000,"ytdGrowth":-7.3},{"produk":"VITACID CRM 0.1%","divisi":"DE","hna":50700,"monthlyTarget":17,"monthlySales":-6,"monthlyAch":-35.29,"monthlyLastYear":20,"monthlyGrowth":-130,"ytdTarget":178,"ytdSales":200,"ytdAch":112.36,"ytdLastYear":162.8,"ytdGrowth":22.85},{"produk":"SAGALON","divisi":"DK","hna":44500,"monthlyTarget":3,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":11,"monthlyGrowth":-100,"ytdTarget":33,"ytdSales":20,"ytdAch":60.61,"ytdLastYear":19,"ytdGrowth":5.26},{"produk":"MOFACORT CRM 5","divisi":"DK","hna":40300,"monthlyTarget":4,"monthlySales":10,"monthlyAch":250,"monthlyLastYear":5,"monthlyGrowth":100,"ytdTarget":40,"ytdSales":33,"ytdAch":82.5,"ytdLastYear":23,"ytdGrowth":43.48},{"produk":"KLODERMA CRM 10","divisi":"DK","hna":36500,"monthlyTarget":249,"monthlySales":330,"monthlyAch":132.53,"monthlyLastYear":297,"monthlyGrowth":11.11,"ytdTarget":2695,"ytdSales":3099,"ytdAch":114.99,"ytdLastYear":2272.8,"ytdGrowth":36.35},{"produk":"GLIKODERM CLARIFYING FC GEL 100 ML","divisi":"DE","hna":25946,"monthlyTarget":0,"monthlySales":100,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":0,"ytdSales":646,"ytdAch":0,"ytdLastYear":0,"ytdGrowth":0},{"produk":"LUMINEUX ESSENCE TONER","divisi":"DE","hna":28000,"monthlyTarget":0,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":0,"ytdSales":1,"ytdAch":0,"ytdLastYear":0,"ytdGrowth":0},{"produk":"PIROTOP OINT","divisi":"DK","hna":69000,"monthlyTarget":4,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":44,"ytdSales":1,"ytdAch":2.27,"ytdLastYear":36,"ytdGrowth":-97.22},{"produk":"NU-GROU ADVANCE CARE SHAMPOO 90 ML","divisi":"DE","hna":58000,"monthlyTarget":3,"monthlySales":0,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":12,"ytdSales":10,"ytdAch":83.33,"ytdLastYear":0,"ytdGrowth":0},{"produk":"GLIKODERM PEEL NEUTRALIZER","divisi":"DE","hna":85135,"monthlyTarget":0,"monthlySales":2,"monthlyAch":0,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":10,"ytdSales":14,"ytdAch":140,"ytdLastYear":22,"ytdGrowth":-36.36},{"produk":"KLODERMA CRM 15","divisi":"DK","hna":52000,"monthlyTarget":17,"monthlySales":10,"monthlyAch":58.82,"monthlyLastYear":30,"monthlyGrowth":-66.67,"ytdTarget":188,"ytdSales":213,"ytdAch":113.3,"ytdLastYear":144,"ytdGrowth":47.92},{"produk":"SUREVIT D3 1.000 IU","divisi":"DK","hna":50000,"monthlyTarget":6,"monthlySales":5,"monthlyAch":83.33,"monthlyLastYear":0,"monthlyGrowth":0,"ytdTarget":64,"ytdSales":18,"ytdAch":28.13,"ytdLastYear":15,"ytdGrowth":20}]}},"prediksi":{"2026-11":{"bulan":"2026-11","header":{"karyawanid":"0000002063","nama":"ISWANDI","initial":"MR","divisi":"DPLUS","cabang":"MAKASAR","area":"MKS-4"},"point":93.16,"groups":[{"groupp":"GROUP1","details":[{"namaproduk":"BENZOLAC - CL","divprodid_new":"DE","qty_sales":1,"qty_target":20,"value_sales":33600,"value_target":672000,"ach":5.0},{"namaproduk":"KETOMED SS","divprodid_new":"DK","qty_sales":22,"qty_target":74,"value_sales":1031800,"value_target":3470600,"ach":29.72972972972973},{"namaproduk":"LUMINEUX WHITENING CREAM","divprodid_new":"DE","qty_sales":0,"qty_target":67,"value_sales":0,"value_target":4195004,"ach":0.0},{"namaproduk":"MEDIKLIN TR","divprodid_new":"DE","qty_sales":63,"qty_target":254,"value_sales":3011400,"value_target":12141200,"ach":24.803149606299215},{"namaproduk":"MOFACORT CRM 10","divprodid_new":"DK","qty_sales":20,"qty_target":67,"value_sales":1540000,"value_target":5159000,"ach":29.850746268656714},{"namaproduk":"REGROU FORTE","divprodid_new":"DE","qty_sales":0,"qty_target":3,"value_sales":0,"value_target":358800,"ach":0.0},{"namaproduk":"SKINFIDENCE ULTIMATE WHITENING CREAM 12 GR","divprodid_new":"MAKLO","qty_sales":0,"qty_target":0,"value_sales":0,"value_target":0,"ach":0},{"namaproduk":"VITACID CRM 0,05%","divprodid_new":"DE","qty_sales":12,"qty_target":42,"value_sales":482400,"value_target":1688400,"ach":28.57142857142857}]},{"groupp":"GROUP2","details":[{"namaproduk":"ARAYU REFRESH FACIAL TONER","divprodid_new":"MAKLO","qty_sales":0,"qty_target":0,"value_sales":0,"value_target":0,"ach":0},{"namaproduk":"BEAUTY CARE NAJMINA MOISTURIZER","divprodid_new":"MAKLO","qty_sales":0,"qty_target":0,"value_sales":0,"value_target":0,"ach":0},{"namaproduk":"BENZOLAC 2.5","divprodid_new":"DE","qty_sales":26,"qty_target":82,"value_sales":400400,"value_target":1262800,"ach":31.70731707317073},{"namaproduk":"BENZOLAC 5","divprodid_new":"DE","qty_sales":4,"qty_target":32,"value_sales":84800,"value_target":678400,"ach":12.5},{"namaproduk":"BENZOPALEN GEL","divprodid_new":"DE","qty_sales":10,"qty_target":17,"value_sales":827000,"value_target":1405900,"ach":58.82352941176471},{"namaproduk":"CARMED 10","divprodid_new":"DK","qty_sales":47,"qty_target":21,"value_sales":1527500,"value_target":682500,"ach":223.80952380952382}]}],"extra":{}}}};
+
+/* =====================================================================
+   UTIL
+   ===================================================================== */
+const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const MON3 = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const nf = new Intl.NumberFormat("id-ID", {maximumFractionDigits: 0});
+const nf1 = new Intl.NumberFormat("id-ID", {maximumFractionDigits: 1});
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => nf.format(Math.round(n || 0));
+const fmtq = n => nf1.format(n || 0);
+const rp = n => (n < 0 ? "-Rp " : "Rp ") + fmt(Math.abs(n));
+function compact(n){
+  const a = Math.abs(n), s = n < 0 ? "-" : "";
+  if (a >= 1e9) return s + (a/1e9).toFixed(2).replace(".", ",") + " M";
+  if (a >= 1e6) return s + (a/1e6).toFixed(1).replace(".", ",") + " jt";
+  if (a >= 1e3) return s + Math.round(a/1e3) + " rb";
+  return s + Math.round(a);
+}
+const rpc = n => "Rp " + compact(n);
+const pct = (n, d = 1) => (n == null || isNaN(n)) ? "–" : n.toFixed(d).replace(".", ",") + "%";
+const sgn = n => (n == null || isNaN(n)) ? "–" : (n > 0 ? "+" : "") + n.toFixed(1).replace(".", ",") + "%";
+const curMonth = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); };
+const monthLabel = ym => MONTHS[+ym.slice(5) - 1] + " " + ym.slice(0,4);
+function addMonth(ym, k){
+  let y = +ym.slice(0,4), m = +ym.slice(5) - 1 + k;
+  y += Math.floor(m/12); m = ((m % 12) + 12) % 12;
+  return y + "-" + String(m+1).padStart(2,"0");
+}
+const bar = a => Math.max(0, Math.min(100, a || 0));
+const lvl = a => (a == null || isNaN(a)) ? "na" : a >= 100 ? "ok" : a >= 80 ? "mid" : "low";
+function outletName(o){ return String(o || "").replace(/\s*\(\s*\d+\s*-\s*\d+\s*-\s*\d+\s*\)\s*$/, "").trim(); }
+function areaOf(o){
+  const n = outletName(o); const i = n.lastIndexOf("/");
+  return i >= 0 ? n.slice(i+1).replace(/\*/g, "").trim() : "";
+}
+function errMsg(e){
+  const c = e && e.code || "";
+  if (c === "permission-denied") return "Akses ditolak oleh Security Rules. Pastikan UID akun ini sudah didaftarkan di rules.";
+  if (c === "unavailable") return "Tidak ada koneksi dan data belum tersimpan di perangkat.";
+  return (e && e.message) || String(e);
+}
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const S = {
+  user: null, demo: false, authReady: false, loginErr: "", loginEmail: "", busy: false,
+  tab: "sales", online: navigator.onLine, sheet: null, toast: "",
+  sales: {mode: "bulan", month: curMonth(), year: new Date().getFullYear(), group: "outlet", q: "", agg: null, loading: false, err: null},
+  ytd:   {month: curMonth(), div: "ALL", basis: "bulan", sort: "ach_asc", q: "", data: null, loading: false, err: null, auto: true},
+  pred:  {month: curMonth(), hideZero: true, data: null, loading: false, err: null, auto: true}
+};
+let db = null, auth = null;
+const tokens = {sales: 0, ytd: 0, pred: 0};
+
+/* =====================================================================
+   DATA
+   ===================================================================== */
+const Data = {
+  async salesRange(a, b){
+    if (S.demo) return DEMO.sales.filter(d => d.bulan >= a && d.bulan <= b);
+    const snap = await db.collection("salesOutlet").where("bulan", ">=", a).where("bulan", "<=", b).get();
+    return snap.docs.map(d => d.data());
+  },
+  async doc(coll, id){
+    if (S.demo) return (DEMO[coll] || {})[id] || null;
+    const s = await db.collection(coll).doc(id).get();
+    return s.exists ? s.data() : null;
+  }
+};
+
+function aggSales(docs){
+  const outlets = new Map(), prods = new Map(), months = new Map();
+  let V = 0, Q = 0, R = 0, L = 0;
+  for (const d of docs){
+    const ok = d.kodeOutlet || d.outlet;
+    let o = outlets.get(ok);
+    if (!o){ o = {key: ok, outlet: outletName(d.outlet), kode: d.kodeOutlet || "", area: d.area || areaOf(d.outlet), v: 0, q: 0, r: 0, items: [], prods: new Map(), fk: new Set()}; outlets.set(ok, o); }
+    for (const it of (d.items || [])){
+      const row = Object.assign({}, it, {bulan: d.bulan, outlet: o.outlet});
+      o.items.push(row); o.v += it.value; o.q += it.qty; o.fk.add(it.faktur);
+      if (it.value < 0) o.r += -it.value;
+      const pk = String(it.produk || "").toUpperCase().trim();
+      let p = o.prods.get(pk); if (!p){ p = {produk: it.produk, v: 0, q: 0}; o.prods.set(pk, p); }
+      p.v += it.value; p.q += it.qty;
+      let g = prods.get(pk); if (!g){ g = {produk: it.produk, v: 0, q: 0, outlets: new Map()}; prods.set(pk, g); }
+      g.v += it.value; g.q += it.qty;
+      const go = g.outlets.get(ok) || {name: o.outlet, v: 0, q: 0}; go.v += it.value; go.q += it.qty; g.outlets.set(ok, go);
+      const mo = months.get(d.bulan) || {v: 0, q: 0}; mo.v += it.value; mo.q += it.qty; months.set(d.bulan, mo);
+      V += it.value; Q += it.qty; L++;
+      if (it.value < 0) R += -it.value;
+    }
+  }
+  return {outlets: [...outlets.values()], prods: [...prods.values()], months, V, Q, R, L, nDocs: docs.length};
+}
+
+async function loadSales(){
+  const s = S.sales, t = ++tokens.sales;
+  const a = s.mode === "bulan" ? s.month : s.year + "-01";
+  const b = s.mode === "bulan" ? s.month : s.year + "-12";
+  s.loading = true; s.err = null; draw();
+  try{
+    const docs = await Data.salesRange(a, b);
+    if (t !== tokens.sales) return;
+    s.agg = aggSales(docs);
+  }catch(e){ if (t !== tokens.sales) return; s.err = errMsg(e); s.agg = null; }
+  s.loading = false; draw();
+}
+
+async function loadMonthDoc(kind){
+  const st = S[kind], coll = kind === "ytd" ? "ytd" : "prediksi", t = ++tokens[kind];
+  st.loading = true; st.err = null; draw();
+  try{
+    let data = await Data.doc(coll, st.month);
+    if (t !== tokens[kind]) return;
+    if (!data && st.auto){ // cari bulan terbaru yang ada isinya (maks 4 bulan ke belakang)
+      let m = st.month;
+      for (let i = 0; i < 4 && !data; i++){
+        m = addMonth(m, -1);
+        const d2 = await Data.doc(coll, m);
+        if (t !== tokens[kind]) return;
+        if (d2){ data = d2; st.month = m; }
+      }
+    }
+    st.auto = false;
+    st.data = data;
+  }catch(e){ if (t !== tokens[kind]) return; st.err = errMsg(e); st.data = null; }
+  st.loading = false; draw();
+}
+
+function loadTab(){
+  if (S.tab === "sales") loadSales();
+  else if (S.tab === "ytd") loadMonthDoc("ytd");
+  else loadMonthDoc("pred");
+}
+
+/* =====================================================================
+   RENDER: SHELL
+   ===================================================================== */
+const ICON = {
+  sales: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  ytd:   '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  pred:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>'
+};
+const TABS = [["sales", "Sales Outlet"], ["ytd", "Laporan YTD"], ["pred", "Prediksi"]];
+
+function draw(){
+  const app = document.getElementById("app");
+  if (!S.authReady && !S.demo){ app.innerHTML = '<div class="login"><div class="skel"></div></div>'; return; }
+  if (!S.user && !S.demo){ app.innerHTML = loginView(); return; }
+  const active = document.activeElement && document.activeElement.id;
+  app.innerHTML = headerView() + '<main id="content">' + controlsView() + contentView() + '</main>' + navView() +
+    (S.sheet ? sheetView() : "") + (S.toast ? '<div class="toast">' + esc(S.toast) + '</div>' : "");
+  if (active === "q"){ const q = document.getElementById("q"); if (q){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+}
+
+function loginView(){
+  return '<div class="login">' +
+    '<div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>' +
+    '<h1>Laporan Sales<br>Makassar</h1><p>Masuk untuk membuka laporan penjualan, YTD, dan prediksi.</p>' +
+    '<label class="field"><span>Email</span><input id="em" type="email" autocomplete="username" inputmode="email" value="' + esc(S.loginEmail) + '"></label>' +
+    '<label class="field"><span>Password</span><input id="pw" type="password" autocomplete="current-password"></label>' +
+    (S.loginErr ? '<div class="err">' + esc(S.loginErr) + '</div>' : "") +
+    '<button class="btn" data-act="login"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? "Memeriksa..." : "Masuk") + '</button>' +
+    '<button class="btn ghost" data-act="demo">Lihat contoh data</button></div>';
+}
+
+function controlsView(){
+  if (S.tab === "sales"){
+    const s = S.sales;
+    return '<div class="controls"><div class="seg" style="margin:0 0 8px"><button data-act="mode" data-v="bulan" class="' + (s.mode === "bulan" ? "on" : "") + '">Bulanan</button><button data-act="mode" data-v="tahun" class="' + (s.mode === "tahun" ? "on" : "") + '">Tahunan</button></div>' +
+      (s.mode === "bulan" ? periodBar(s.month, "month") : periodBar(String(s.year), "year")) + '</div>';
+  }
+  return '<div class="controls">' + periodBar(S[S.tab].month, "month") + '</div>';
+}
+
+function headerView(){
+  return '<header class="top"><div class="top-row"><div class="brand">Laporan Sales<small>Makassar' +
+    (S.demo ? '<span class="chip-warn">CONTOH</span>' : "") + (S.online ? "" : '<span class="chip-warn">OFFLINE</span>') + '</small></div>' +
+    '<button class="link" data-act="logout">' + (S.demo ? "Tutup contoh" : "Keluar") + '</button></div></header>';
+}
+
+function periodBar(val, kind){
+  const label = kind === "year" ? "Tahun " + val : monthLabel(val);
+  const input = kind === "month" ? '<input type="month" data-bind="month" value="' + esc(val) + '" aria-label="Pilih bulan">' : "";
+  return '<div class="period"><button class="nav" data-act="prev" aria-label="Sebelumnya">&#8249;</button>' +
+    '<div class="label">' + esc(label) + input + '</div><button class="nav" data-act="next" aria-label="Berikutnya">&#8250;</button></div>';
+}
+
+function navView(){
+  return '<nav class="bar">' + TABS.map(([k, n]) =>
+    '<button data-act="tab" data-v="' + k + '" class="' + (S.tab === k ? "on" : "") + '">' + ICON[k] + n + '</button>').join("") + '</nav>';
+}
+
+function contentView(){
+  if (S.tab === "sales") return salesView();
+  if (S.tab === "ytd") return ytdView();
+  return predView();
+}
+const skeleton = () => '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+const emptyView = (t, d) => '<div class="empty"><b>' + esc(t) + '</b>' + esc(d) + '</div>';
+const errView = m => '<div class="empty"><b>Gagal memuat data</b>' + esc(m) + '<br><br><button class="btn ghost" data-act="reload" style="max-width:220px">Coba lagi</button></div>';
+
+/* =====================================================================
+   RENDER: SALES PER OUTLET
+   ===================================================================== */
+function salesView(){
+  const s = S.sales;
+  if (s.loading) return skeleton();
+  if (s.err) return errView(s.err);
+  const A = s.agg;
+  if (!A) return skeleton();
+  if (A.L === 0) return emptyView("Belum ada data", "Tidak ada transaksi di periode ini. Jalankan Sync Sales di situs sales untuk mengisinya.");
+  let h = '<div class="kpis">' +
+    '<div class="kpi wide"><div class="k">Penjualan bersih</div><div class="v num">' + rp(A.V) + '</div><div class="s">' + fmt(A.Q) + ' qty · ' + A.outlets.length + ' outlet</div></div>' +
+    '<div class="kpi"><div class="k">Retur</div><div class="v num neg">' + rpc(A.R) + '</div><div class="s">' + (A.V + A.R > 0 ? pct(A.R / (A.V + A.R) * 100) + " dari kotor" : "–") + '</div></div>' +
+    '<div class="kpi"><div class="k">Rata-rata / outlet</div><div class="v num">' + rpc(A.V / A.outlets.length) + '</div><div class="s">' + A.L + ' baris transaksi</div></div></div>';
+  if (s.mode === "tahun"){
+    const vals = Array.from({length: 12}, (_, i) => (A.months.get(s.year + "-" + String(i+1).padStart(2,"0")) || {v: 0}).v);
+    const mx = Math.max(1, ...vals);
+    h += '<div class="section">Per bulan <small>ketuk bulan untuk detail</small></div><div class="chart">' + vals.map((v, i) =>
+      '<button class="col" data-act="goMonth" data-m="' + s.year + "-" + String(i+1).padStart(2,"0") + '"><b class="num">' + (v ? compact(v) : "") + '</b><i style="height:' + Math.max(2, Math.max(0, v) / mx * 78) + '%"></i><span>' + MON3[i] + '</span></button>').join("") + '</div>';
+  }
+  h += '<div class="seg"><button data-act="group" data-v="outlet" class="' + (s.group === "outlet" ? "on" : "") + '">Per outlet</button><button data-act="group" data-v="produk" class="' + (s.group === "produk" ? "on" : "") + '">Per produk</button></div>' +
+    '<input id="q" class="search" data-bind="sq" type="search" placeholder="' + (s.group === "outlet" ? "Cari outlet, area, atau kode..." : "Cari produk...") + '" value="' + esc(s.q) + '">' +
+    '<div id="list">' + salesList() + '</div>';
+  return h;
+}
+
+function salesList(){
+  const s = S.sales, A = s.agg, q = s.q.trim().toLowerCase();
+  if (!A) return "";
+  if (s.group === "outlet"){
+    const rows = A.outlets.filter(o => !q || (o.outlet + " " + o.area + " " + o.kode).toLowerCase().includes(q)).sort((a, b) => b.v - a.v);
+    if (!rows.length) return emptyView("Tidak ketemu", "Coba kata kunci lain.");
+    return '<div class="list">' + rows.map(o =>
+      '<button class="row" data-act="outlet" data-k="' + esc(o.key) + '"><div class="r-main"><div class="r-title">' + esc(o.outlet) + '</div><div class="r-sub">' +
+      esc(o.area || "–") + ' · ' + o.prods.size + ' produk · ' + o.fk.size + ' faktur' + (o.r ? ' · <span class="neg">retur ' + rpc(o.r) + '</span>' : "") +
+      '</div></div><div class="r-end"><b class="num">' + rp(o.v) + '</b><small class="num">' + fmt(o.q) + ' qty</small></div></button>').join("") + '</div>';
+  }
+  const rows = A.prods.filter(p => !q || String(p.produk).toLowerCase().includes(q)).sort((a, b) => b.v - a.v);
+  if (!rows.length) return emptyView("Tidak ketemu", "Coba kata kunci lain.");
+  return '<div class="list">' + rows.map(p =>
+    '<button class="row" data-act="produk" data-k="' + esc(String(p.produk).toUpperCase().trim()) + '"><div class="r-main"><div class="r-title">' + esc(p.produk) + '</div><div class="r-sub">' + p.outlets.size + ' outlet</div></div>' +
+    '<div class="r-end"><b class="num">' + rp(p.v) + '</b><small class="num">' + fmt(p.q) + ' qty</small></div></button>').join("") + '</div>';
+}
+
+/* =====================================================================
+   RENDER: LAPORAN YTD
+   ===================================================================== */
+function ytdBasis(r){
+  const b = S.ytd.basis === "bulan";
+  return {t: b ? r.monthlyTarget : r.ytdTarget, s: b ? r.monthlySales : r.ytdSales, a: b ? r.monthlyAch : r.ytdAch, ly: b ? r.monthlyLastYear : r.ytdLastYear, g: b ? r.monthlyGrowth : r.ytdGrowth};
+}
+
+function ytdView(){
+  const y = S.ytd;
+  if (y.loading) return skeleton();
+  if (y.err) return errView(y.err);
+  if (!y.data) return emptyView("Belum ada data YTD", "Belum ada Laporan YTD untuk " + monthLabel(y.month) + ". Jalankan scraping YTD di situs sales.");
+  const T = y.data.totals || {};
+  const card = (k, name) => {
+    const t = T[k]; if (!t) return "";
+    const b = S.ytd.basis === "bulan";
+    const ach = b ? t.monthlyAch : t.ytdAch, sl = b ? t.monthlySales : t.ytdSales, tg = b ? t.monthlyTarget : t.ytdTarget, g = b ? t.monthlyGrowth : t.ytdGrowth;
+    return '<div class="kpi"><div class="k">' + name + '</div><div class="v num">' + pct(ach) + '</div><div class="s num">' + rpc(sl) + ' / ' + rpc(tg) + '</div>' +
+      '<div class="meter"><i class="lvl-' + lvl(ach) + '" style="width:' + bar(ach) + '%"></i></div>' +
+      '<div class="s">vs tahun lalu <b class="' + (g < 0 ? "neg" : "pos") + '">' + sgn(g) + '</b></div></div>';
+  };
+  let h = '<div class="seg"><button data-act="basis" data-v="bulan" class="' + (y.basis === "bulan" ? "on" : "") + '">Bulan ini</button><button data-act="basis" data-v="ytd" class="' + (y.basis === "ytd" ? "on" : "") + '">YTD (Jan–' + MON3[+y.month.slice(5) - 1] + ')</button></div>';
+  if (T.GRAND){
+    const g = T.GRAND, b = y.basis === "bulan";
+    const ach = b ? g.monthlyAch : g.ytdAch;
+    h += '<div class="hero"><div class="k">Total pencapaian ' + (b ? "bulan ini" : "YTD") + '</div><div class="big num">' + pct(ach) + '</div><div class="s num">' +
+      rp(b ? g.monthlySales : g.ytdSales) + ' dari target ' + rp(b ? g.monthlyTarget : g.ytdTarget) + '</div></div>';
+  }
+  h += '<div class="kpis">' + card("DE", "Divisi DE") + card("DK", "Divisi DK") + '</div>';
+  h += '<div class="section">Per produk <small>satuan qty</small></div>' +
+    '<div class="chips"><button data-act="div" data-v="ALL" class="' + (y.div === "ALL" ? "on" : "") + '">Semua</button><button data-act="div" data-v="DE" class="' + (y.div === "DE" ? "on" : "") + '">DE</button><button data-act="div" data-v="DK" class="' + (y.div === "DK" ? "on" : "") + '">DK</button>' +
+    '<select data-bind="ysort" aria-label="Urutkan"><option value="ach_asc"' + (y.sort === "ach_asc" ? " selected" : "") + '>Ach terendah</option><option value="ach_desc"' + (y.sort === "ach_desc" ? " selected" : "") + '>Ach tertinggi</option><option value="sales_desc"' + (y.sort === "sales_desc" ? " selected" : "") + '>Sales terbanyak</option><option value="growth_asc"' + (y.sort === "growth_asc" ? " selected" : "") + '>Growth terendah</option></select></div>' +
+    '<input id="q" class="search" data-bind="yq" type="search" placeholder="Cari produk..." value="' + esc(y.q) + '">' +
+    '<div id="list">' + ytdList() + '</div>';
+  return h;
+}
+
+function ytdRows(){
+  const y = S.ytd, q = y.q.trim().toLowerCase();
+  let rows = (y.data.produk || []).map((r, i) => Object.assign({}, r, {_i: i})).filter(r => (y.div === "ALL" || r.divisi === y.div) && (!q || String(r.produk).toLowerCase().includes(q)));
+  const key = r => ytdBasis(r);
+  const hasT = r => (key(r).t || 0) > 0;
+  const by = {
+    ach_asc: (a, b) => (hasT(b) - hasT(a)) || (key(a).a - key(b).a),
+    ach_desc: (a, b) => (hasT(b) - hasT(a)) || (key(b).a - key(a).a),
+    sales_desc: (a, b) => key(b).s - key(a).s,
+    growth_asc: (a, b) => (key(a).g || 0) - (key(b).g || 0)
+  };
+  return rows.sort(by[y.sort] || by.ach_asc);
+}
+
+function ytdList(){
+  const rows = ytdRows();
+  if (!rows.length) return emptyView("Tidak ketemu", "Coba filter atau kata kunci lain.");
+  return '<div class="list">' + rows.map(r => {
+    const k = ytdBasis(r), has = (k.t || 0) > 0;
+    return '<button class="row" data-act="ytdItem" data-i="' + r._i + '"><div class="r-main"><div class="r-title">' + esc(r.produk) + '<span class="tag">' + esc(r.divisi) + '</span></div>' +
+      '<div class="r-sub num">' + fmtq(k.s) + ' / ' + fmtq(k.t) + ' qty · tahun lalu ' + fmtq(k.ly) + ' (' + sgn(k.g) + ')</div>' +
+      '<div class="meter"><i class="lvl-' + (has ? lvl(k.a) : "na") + '" style="width:' + (has ? bar(k.a) : 0) + '%"></i></div></div>' +
+      '<div class="r-end"><span class="pill ' + (has ? lvl(k.a) : "na") + ' num">' + (has ? pct(k.a, 0) : "no tgt") + '</span></div></button>';
+  }).join("") + '</div>';
+}
+
+/* =====================================================================
+   RENDER: REPORT PREDIKSI
+   ===================================================================== */
+function predGroups(d){
+  if (Array.isArray(d.groups) && d.groups.length) return d.groups;
+  try{ const raw = JSON.parse(d.raw || "{}"); return raw.data1 || []; }catch(e){ return []; }
+}
+
+function predView(){
+  const p = S.pred;
+  if (p.loading) return skeleton();
+  if (p.err) return errView(p.err);
+  if (!p.data) return emptyView("Belum ada Report Prediksi", "Belum ada data untuk " + monthLabel(p.month) + ". Jalankan scraping Report Prediksi di situs sales.");
+  const d = p.data, hd = d.header || {}, groups = predGroups(d);
+  let qs = 0, qt = 0, vs = 0, vt = 0;
+  groups.forEach(g => (g.details || []).forEach(x => { if ((x.qty_target || 0) > 0){ qs += x.qty_sales || 0; qt += x.qty_target; vs += x.value_sales || 0; vt += x.value_target || 0; } }));
+  const ach = vt > 0 ? vs / vt * 100 : null;
+  let h = '<div class="hero"><div class="k">Point · ' + esc(hd.nama || "") + '</div><div class="big num">' + (d.point == null ? "–" : String(d.point).replace(".", ",")) + '</div><div class="s">' +
+    [hd.cabang, hd.area, hd.divisi].filter(Boolean).map(esc).join(" · ") + '</div></div>';
+  h += '<div class="kpis"><div class="kpi"><div class="k">Sales / target (nilai)</div><div class="v num">' + pct(ach) + '</div><div class="s num">' + rpc(vs) + ' / ' + rpc(vt) + '</div><div class="meter"><i class="lvl-' + lvl(ach) + '" style="width:' + bar(ach) + '%"></i></div></div>' +
+    '<div class="kpi"><div class="k">Qty sales / target</div><div class="v num">' + fmt(qs) + '</div><div class="s num">dari ' + fmt(qt) + ' qty target</div></div></div>';
+  h += '<div class="chips"><button data-act="hideZero" class="' + (p.hideZero ? "on" : "") + '">Sembunyikan target 0</button></div>';
+  groups.forEach(g => {
+    const det = (g.details || []).filter(x => !p.hideZero || (x.qty_target || 0) > 0);
+    if (!det.length) return;
+    h += '<div class="section">' + esc(g.groupp || "Grup") + '<small>' + det.length + ' produk</small></div><div class="list">' + det.map(x => {
+      const has = (x.qty_target || 0) > 0, a = x.ach != null ? x.ach : (has ? x.qty_sales / x.qty_target * 100 : null);
+      const mk = x.divprodid_new === "MAKLO";
+      return '<div class="row" style="cursor:default"><div class="r-main"><div class="r-title">' + esc(x.namaproduk) + '<span class="tag' + (mk ? " mk" : "") + '">' + esc(x.divprodid_new || "") + '</span></div>' +
+        '<div class="r-sub num">' + fmt(x.qty_sales) + ' / ' + fmt(x.qty_target) + ' qty · ' + rpc(x.value_sales || 0) + ' / ' + rpc(x.value_target || 0) + '</div>' +
+        '<div class="meter"><i class="lvl-' + (has ? lvl(a) : "na") + '" style="width:' + (has ? bar(a) : 0) + '%"></i></div></div>' +
+        '<div class="r-end"><span class="pill ' + (has ? lvl(a) : "na") + ' num">' + (has ? pct(a, 0) : "no tgt") + '</span></div></div>';
+    }).join("") + '</div>';
+  });
+  let extraKeys = [];
+  try{ const raw = JSON.parse(d.raw || "{}"); extraKeys = Object.keys(raw).filter(k => !["header", "data1", "point"].includes(k)); }catch(e){}
+  if (d.extra && typeof d.extra === "object") extraKeys = [...new Set(extraKeys.concat(Object.keys(d.extra)))];
+  h += '<details class="raw"><summary>Data mentah dari situs' + (extraKeys.length ? " · ada bagian lain: " + esc(extraKeys.join(", ")) : "") + '</summary><pre>' +
+    esc((d.raw ? (() => { try{ return JSON.stringify(JSON.parse(d.raw), null, 1); }catch(e){ return d.raw; } })() : JSON.stringify(d, null, 1)).slice(0, 60000)) + '</pre></details>';
+  return h;
+}
+
+/* =====================================================================
+   RENDER: BOTTOM SHEET
+   ===================================================================== */
+function sheetView(){
+  const sh = S.sheet; let body = "";
+  if (sh.type === "outlet"){
+    const o = S.sales.agg.outlets.find(x => x.key === sh.key); if (!o) return "";
+    const prods = [...o.prods.values()].sort((a, b) => b.v - a.v);
+    const items = o.items.slice().sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+    body = '<h2>' + esc(o.outlet) + '</h2><div class="sub">' + esc(o.area || "") + (o.kode ? " · kode " + esc(o.kode) : "") + '</div>' +
+      '<div class="kpis"><div class="kpi"><div class="k">Penjualan</div><div class="v num">' + rpc(o.v) + '</div></div><div class="kpi"><div class="k">Qty</div><div class="v num">' + fmt(o.q) + '</div></div></div>' +
+      '<div class="section">Per produk</div><table class="tbl num"><tr><th>Produk</th><th>Qty</th><th>Nilai</th></tr>' +
+      prods.map(p => '<tr><td>' + esc(p.produk) + '</td><td>' + fmt(p.q) + '</td><td class="' + (p.v < 0 ? "neg" : "") + '">' + fmt(p.v) + '</td></tr>').join("") + '</table>' +
+      '<div class="section">Transaksi <small>' + items.length + ' baris</small></div><table class="tbl num"><tr><th>Tgl / Faktur</th><th>Qty</th><th>Nilai</th></tr>' +
+      items.map(it => '<tr><td>' + esc((it.tanggal || "").slice(5)) + ' · ' + esc(it.produk) + '<br><small style="color:var(--muted)">' + esc(it.faktur) + ' · ' + esc(it.dist || "") + '</small></td><td class="' + (it.qty < 0 ? "neg" : "") + '">' + fmt(it.qty) + '</td><td class="' + (it.value < 0 ? "neg" : "") + '">' + fmt(it.value) + '</td></tr>').join("") + '</table>';
+  } else if (sh.type === "produk"){
+    const g = S.sales.agg.prods.find(x => String(x.produk).toUpperCase().trim() === sh.key); if (!g) return "";
+    const os = [...g.outlets.values()].sort((a, b) => b.v - a.v);
+    body = '<h2>' + esc(g.produk) + '</h2><div class="sub">' + os.length + ' outlet</div>' +
+      '<div class="kpis"><div class="kpi"><div class="k">Penjualan</div><div class="v num">' + rpc(g.v) + '</div></div><div class="kpi"><div class="k">Qty</div><div class="v num">' + fmt(g.q) + '</div></div></div>' +
+      '<div class="section">Outlet pembeli</div><table class="tbl num"><tr><th>Outlet</th><th>Qty</th><th>Nilai</th></tr>' +
+      os.map(o => '<tr><td>' + esc(o.name) + '</td><td>' + fmt(o.q) + '</td><td class="' + (o.v < 0 ? "neg" : "") + '">' + fmt(o.v) + '</td></tr>').join("") + '</table>';
+  } else if (sh.type === "ytd"){
+    const r = S.ytd.data.produk[sh.i]; if (!r) return "";
+    const line = (name, t, s, a, ly, g) => '<tr><td>' + name + '</td><td>' + fmtq(t) + '</td><td>' + fmtq(s) + '</td><td>' + pct(a) + '</td><td>' + fmtq(ly) + '</td><td class="' + (g < 0 ? "neg" : "pos") + '">' + sgn(g) + '</td></tr>';
+    body = '<h2>' + esc(r.produk) + '</h2><div class="sub">Divisi ' + esc(r.divisi) + (r.hna ? " · HNA " + rp(r.hna) : "") + ' · satuan qty</div>' +
+      '<table class="tbl num"><tr><th></th><th>Target</th><th>Sales</th><th>Ach</th><th>Th lalu</th><th>Growth</th></tr>' +
+      line("Bulan ini", r.monthlyTarget, r.monthlySales, r.monthlyAch, r.monthlyLastYear, r.monthlyGrowth) +
+      line("YTD", r.ytdTarget, r.ytdSales, r.ytdAch, r.ytdLastYear, r.ytdGrowth) + '</table>' +
+      (r.hna ? '<div class="sub" style="margin-top:10px">Estimasi nilai bulan ini: <b>' + rp((r.monthlySales || 0) * r.hna) + '</b> · kekurangan ke target: <b>' + rp(Math.max(0, (r.monthlyTarget || 0) - (r.monthlySales || 0)) * r.hna) + '</b> (qty × HNA, perkiraan)</div>' : "");
+  }
+  return '<div class="scrim" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' + body +
+    '<button class="btn ghost" data-act="closeSheet" style="margin-top:14px">Tutup</button></div></div>';
+}
+
+function openSheet(sh){ S.sheet = sh; history.pushState({sheet: 1}, ""); draw(); }
+function closeSheet(fromPop){
+  if (!S.sheet) return;
+  S.sheet = null;
+  if (!fromPop && history.state && history.state.sheet) history.back();
+  draw();
+}
+function toast(t){ S.toast = t; draw(); setTimeout(() => { S.toast = ""; draw(); }, 2600); }
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+function shiftPeriod(dir){
+  if (S.tab === "sales"){
+    const s = S.sales;
+    if (s.mode === "bulan") s.month = addMonth(s.month, dir); else s.year += dir;
+    loadSales();
+  } else {
+    const st = S[S.tab]; st.month = addMonth(st.month, dir); st.auto = false; loadTab();
+  }
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-act]"); if (!t) return;
+  if (t.classList.contains("scrim") && e.target !== t) return; // klik di dalam sheet tidak menutup
+  const act = t.dataset.act, v = t.dataset.v;
+  switch (act){
+    case "login": return doLogin();
+    case "demo": S.demo = true; S.authReady = true; draw(); return loadTab();
+    case "logout":
+      if (S.demo){ S.demo = false; S.sales.agg = null; S.ytd.data = null; S.pred.data = null; S.ytd.auto = S.pred.auto = true; draw(); }
+      else if (auth) await auth.signOut();
+      return;
+    case "tab": if (S.tab !== v){ S.tab = v; draw(); const st = S[v]; if (!(v === "sales" ? st.agg : st.data)) loadTab(); window.scrollTo(0, 0); } return;
+    case "mode": S.sales.mode = v; return loadSales();
+    case "prev": return shiftPeriod(-1);
+    case "next": return shiftPeriod(1);
+    case "goMonth": S.sales.mode = "bulan"; S.sales.month = t.dataset.m; return loadSales();
+    case "group": S.sales.group = v; return draw();
+    case "outlet": return openSheet({type: "outlet", key: t.dataset.k});
+    case "produk": return openSheet({type: "produk", key: t.dataset.k});
+    case "basis": S.ytd.basis = v; return draw();
+    case "div": S.ytd.div = v; return draw();
+    case "ytdItem": return openSheet({type: "ytd", i: +t.dataset.i});
+    case "hideZero": S.pred.hideZero = !S.pred.hideZero; return draw();
+    case "closeSheet": return closeSheet(false);
+    case "reload": return loadTab();
+  }
+});
+
+document.addEventListener("input", e => {
+  const b = e.target.dataset && e.target.dataset.bind;
+  if (b === "sq"){ S.sales.q = e.target.value; const l = document.getElementById("list"); if (l) l.innerHTML = salesList(); }
+  if (b === "yq"){ S.ytd.q = e.target.value; const l = document.getElementById("list"); if (l) l.innerHTML = ytdList(); }
+});
+document.addEventListener("change", e => {
+  const b = e.target.dataset && e.target.dataset.bind;
+  if (b === "month" && /^\d{4}-\d{2}$/.test(e.target.value)){
+    if (S.tab === "sales"){ S.sales.month = e.target.value; loadSales(); }
+    else { S[S.tab].month = e.target.value; S[S.tab].auto = false; loadTab(); }
+  }
+  if (b === "ysort"){ S.ytd.sort = e.target.value; draw(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && (e.target.id === "pw" || e.target.id === "em")) doLogin(); });
+window.addEventListener("popstate", () => closeSheet(true));
+window.addEventListener("online", () => { S.online = true; draw(); });
+window.addEventListener("offline", () => { S.online = false; draw(); });
+
+/* =====================================================================
+   AUTH
+   ===================================================================== */
+function authText(err){
+  const m = {
+    "auth/invalid-credential": "Email atau password salah.", "auth/invalid-login-credentials": "Email atau password salah.",
+    "auth/wrong-password": "Email atau password salah.", "auth/user-not-found": "Email atau password salah.",
+    "auth/invalid-email": "Format email tidak valid.", "auth/too-many-requests": "Terlalu banyak percobaan. Tunggu beberapa menit.",
+    "auth/network-request-failed": "Tidak ada koneksi internet.", "auth/operation-not-allowed": "Login Email/Password belum diaktifkan di Firebase."
+  };
+  return m[err.code] || ("Gagal masuk: " + (err.message || err.code));
+}
+async function doLogin(){
+  const email = (document.getElementById("em") || {}).value, pw = (document.getElementById("pw") || {}).value;
+  S.loginEmail = (email || "").trim();
+  if (!email || !pw){ S.loginErr = "Isi email dan password."; return draw(); }
+  S.busy = true; S.loginErr = ""; draw();
+  try{ await auth.signInWithEmailAndPassword(email.trim(), pw); }
+  catch(e){ S.loginErr = authText(e); }
+  S.busy = false; draw();
+}
+
+function boot(){
+  if (typeof firebase === "undefined"){
+    S.authReady = true; S.loginErr = "Firebase belum bisa dimuat (periksa internet). Anda tetap bisa melihat contoh data."; draw(); return;
+  }
+  firebase.initializeApp(FB_CONFIG);
+  auth = firebase.auth(); db = firebase.firestore();
+  try{ db.enablePersistence({synchronizeTabs: true}).catch(() => {}); }catch(e){}
+  auth.onAuthStateChanged(u => {
+    S.user = u; S.authReady = true;
+    if (!u){ S.sales.agg = null; S.ytd.data = null; S.pred.data = null; S.ytd.auto = S.pred.auto = true; }
+    draw(); if (u) loadTab();
+  });
+}
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+draw();
+boot();
+</script>
+</body>
+</html>
