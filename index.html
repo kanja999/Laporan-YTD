@@ -16,7 +16,7 @@
   --ink:#16241f; --muted:#5d6b65; --paper:#f3f0e8; --card:#fffdf8; --line:#e2ddd0;
   --accent:#0b5d57; --accent-ink:#ffffff; --accent-soft:#dcefe9;
   --ok:#157a4b; --mid:#b7791f; --low:#c2432f; --low-soft:#f8e1dc; --mid-soft:#f6ead2; --ok-soft:#dcefe3;
-  --shadow:0 1px 2px rgba(22,36,31,.06),0 4px 14px rgba(22,36,31,.06);
+  --shadow:0 1px 2px rgba(22,36,31,.06),0 4px 14px rgba(22,36,31,.06); --stripe:#faf7ef;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
@@ -24,7 +24,7 @@
   :root{--ink:#e8efe9;--muted:#9fb0a8;--paper:#101a17;--card:#17241f;--line:#26362f;
     --accent:#5cc7b4;--accent-ink:#06211c;--accent-soft:#1b3a33;
     --ok:#62d395;--mid:#e5b358;--low:#f0866f;--low-soft:#3a211c;--mid-soft:#3a2f17;--ok-soft:#173326;
-    --shadow:0 1px 2px rgba(0,0,0,.4)}
+    --shadow:0 1px 2px rgba(0,0,0,.4); --stripe:#1b2a25}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.4}
@@ -75,7 +75,7 @@ nav.bar button.on{color:var(--accent);background:var(--accent-soft)}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:var(--shadow)}
 .kpi.wide{grid-column:1/-1}
 .kpi .k{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.kpi .v{font-family:var(--serif);font-weight:700;font-size:1.45rem;margin-top:2px;letter-spacing:-.01em}
+.kpi .v{font-family:var(--serif);font-weight:700;font-size:1.2rem;margin-top:2px;letter-spacing:-.01em;overflow-wrap:anywhere}
 .kpi.wide .v{font-size:1.8rem}
 .kpi .s{font-size:.78rem;color:var(--muted);margin-top:1px}
 .neg{color:var(--low)} .pos{color:var(--ok)}
@@ -83,7 +83,6 @@ nav.bar button.on{color:var(--accent);background:var(--accent-soft)}
 .chart .col{flex:1;height:100%;border:0;background:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:0;min-width:0}
 .chart .col i{display:block;width:100%;max-width:22px;background:var(--accent);border-radius:5px 5px 2px 2px;min-height:2px;opacity:.85}
 .chart .col span{font-size:.62rem;color:var(--muted);font-weight:700}
-.chart .col b{font-size:.56rem;color:var(--muted);font-weight:600;height:11px;overflow:hidden}
 .search{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px}
 .chips{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .chips button,.chips select{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:700;color:var(--muted)}
@@ -120,6 +119,23 @@ nav.bar button.on{color:var(--accent);background:var(--accent-soft)}
 details.raw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:14px}
 details.raw summary{font-weight:700;font-size:.85rem;cursor:pointer}
 details.raw pre{white-space:pre-wrap;word-break:break-word;font-size:.7rem;max-height:320px;overflow:auto;margin:8px 0 0;color:var(--muted)}
+
+.hero2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.3);border-radius:18px;overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow)}
+.hero2>div{background:var(--accent);color:var(--accent-ink);padding:14px 12px}
+.hero2 .k{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.hero2 .big{font-family:var(--serif);font-size:2rem;font-weight:700;line-height:1.05;margin:3px 0 5px}
+.hero2 .s{font-size:.74rem;opacity:.92;overflow-wrap:anywhere}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);margin-bottom:12px;-webkit-overflow-scrolling:touch}
+table.ytd{border-collapse:separate;border-spacing:0;font-size:.76rem;min-width:940px;width:100%}
+table.ytd th,table.ytd td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;background:var(--card)}
+table.ytd tbody tr:nth-child(even) th,table.ytd tbody tr:nth-child(even) td{background:var(--stripe)}
+table.ytd tbody tr:last-child th,table.ytd tbody tr:last-child td{border-bottom:0}
+table.ytd thead th{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+table.ytd thead th.grp{text-align:center;color:var(--accent);font-size:.66rem;letter-spacing:.08em}
+table.ytd .gs{border-left:1px solid var(--line)}
+table.ytd .sticky{position:sticky;left:0;z-index:2;text-align:left;white-space:normal;min-width:138px;max-width:138px;font-weight:650;box-shadow:1px 0 0 var(--line)}
+table.ytd tbody tr:active th,table.ytd tbody tr:active td{background:var(--accent-soft)}
+.t-ok{color:var(--ok);font-weight:800}.t-mid{color:var(--mid);font-weight:800}.t-low{color:var(--low);font-weight:800}.t-na{color:var(--muted)}
 
 /* ---------- bottom sheet ---------- */
 .scrim{position:fixed;inset:0;background:rgba(10,20,17,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
@@ -170,16 +186,8 @@ const nf = new Intl.NumberFormat("id-ID", {maximumFractionDigits: 0});
 const nf1 = new Intl.NumberFormat("id-ID", {maximumFractionDigits: 1});
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => nf.format(Math.round(n || 0));
-const fmtq = n => nf1.format(n || 0);
-const rp = n => (n < 0 ? "-Rp " : "Rp ") + fmt(Math.abs(n));
-function compact(n){
-  const a = Math.abs(n), s = n < 0 ? "-" : "";
-  if (a >= 1e9) return s + (a/1e9).toFixed(2).replace(".", ",") + " M";
-  if (a >= 1e6) return s + (a/1e6).toFixed(1).replace(".", ",") + " jt";
-  if (a >= 1e3) return s + Math.round(a/1e3) + " rb";
-  return s + Math.round(a);
-}
-const rpc = n => "Rp " + compact(n);
+const fmtq = n => (n == null || isNaN(n)) ? "–" : nf1.format(n);
+const rp = n => (n < 0 ? "-Rp\u00a0" : "Rp\u00a0") + fmt(Math.abs(n));
 const pct = (n, d = 1) => (n == null || isNaN(n)) ? "–" : n.toFixed(d).replace(".", ",") + "%";
 const sgn = n => (n == null || isNaN(n)) ? "–" : (n > 0 ? "+" : "") + n.toFixed(1).replace(".", ",") + "%";
 const curMonth = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); };
@@ -380,13 +388,20 @@ function salesView(){
   let h = '<div class="seg"><button data-act="jenis" data-v="ALL" class="' + (s.jenis === "ALL" ? "on" : "") + '">Sales + Mirror</button><button data-act="jenis" data-v="SALES" class="' + (s.jenis === "SALES" ? "on" : "") + '">Sales</button><button data-act="jenis" data-v="MIRROR" class="' + (s.jenis === "MIRROR" ? "on" : "") + '">Mirror</button></div>' +
     '<div class="kpis">' +
     '<div class="kpi wide"><div class="k">Penjualan bersih' + (s.jenis === "ALL" ? "" : " · " + s.jenis) + '</div><div class="v num">' + rp(A.V) + '</div><div class="s">' + fmt(A.Q) + ' qty · ' + A.outlets.length + ' outlet</div></div>' +
-    '<div class="kpi"><div class="k">Retur</div><div class="v num neg">' + rpc(A.R) + '</div><div class="s">' + (A.V + A.R > 0 ? pct(A.R / (A.V + A.R) * 100) + " dari kotor" : "–") + '</div></div>' +
-    '<div class="kpi"><div class="k">Rata-rata / outlet</div><div class="v num">' + rpc(A.V / A.outlets.length) + '</div><div class="s">' + A.L + ' baris transaksi</div></div></div>';
+    '<div class="kpi"><div class="k">Retur</div><div class="v num neg">' + rp(A.R) + '</div><div class="s">' + (A.V + A.R > 0 ? pct(A.R / (A.V + A.R) * 100) + " dari kotor" : "–") + '</div></div>' +
+    '<div class="kpi"><div class="k">Rata-rata / outlet</div><div class="v num">' + rp(A.V / A.outlets.length) + '</div><div class="s">' + A.L + ' baris transaksi</div></div></div>';
   if (s.mode === "tahun"){
     const vals = Array.from({length: 12}, (_, i) => (A.months.get(s.year + "-" + String(i+1).padStart(2,"0")) || {v: 0}).v);
     const mx = Math.max(1, ...vals);
+    const nowD = new Date(), lastM = s.year === nowD.getFullYear() ? nowD.getMonth() + 1 : 12;
+    const ymOf = i => s.year + "-" + String(i + 1).padStart(2, "0");
     h += '<div class="section">Per bulan <small>ketuk bulan untuk detail</small></div><div class="chart">' + vals.map((v, i) =>
-      '<button class="col" data-act="goMonth" data-m="' + s.year + "-" + String(i+1).padStart(2,"0") + '"><b class="num">' + (v ? compact(v) : "") + '</b><i style="height:' + Math.max(2, Math.max(0, v) / mx * 78) + '%"></i><span>' + MON3[i] + '</span></button>').join("") + '</div>';
+      '<button class="col" data-act="goMonth" data-m="' + ymOf(i) + '" aria-label="' + MONTHS[i] + '"><i style="height:' + Math.max(2, Math.max(0, v) / mx * 86) + '%"></i><span>' + MON3[i] + '</span></button>').join("") + '</div>' +
+      '<div class="list" style="margin-bottom:14px">' + vals.map((v, i) => {
+        if (i >= lastM) return "";
+        const mo = A.months.get(ymOf(i));
+        return '<button class="row" data-act="goMonth" data-m="' + ymOf(i) + '"><div class="r-main"><div class="r-title">' + MONTHS[i] + '</div></div><div class="r-end"><b class="num ' + (mo && mo.v < 0 ? "neg" : "") + '">' + (mo ? rp(mo.v) : "–") + '</b><small class="num">' + (mo ? fmt(mo.q) + " qty" : "belum ada data") + '</small></div></button>';
+      }).join("") + '</div>';
   }
   h += '<div class="seg"><button data-act="group" data-v="outlet" class="' + (s.group === "outlet" ? "on" : "") + '">Per outlet</button><button data-act="group" data-v="produk" class="' + (s.group === "produk" ? "on" : "") + '">Per produk</button></div>' +
     '<input id="q" class="search" data-bind="sq" type="search" placeholder="' + (s.group === "outlet" ? "Cari outlet, area, atau kode..." : "Cari produk...") + '" value="' + esc(s.q) + '">' +
@@ -402,7 +417,7 @@ function salesList(){
     if (!rows.length) return emptyView("Tidak ketemu", "Coba kata kunci lain.");
     return '<div class="list">' + rows.map(o =>
       '<button class="row" data-act="outlet" data-k="' + esc(o.key) + '"><div class="r-main"><div class="r-title">' + esc(o.outlet) + '</div><div class="r-sub">' +
-      esc(o.area || "–") + ' · ' + o.prods.size + ' produk · ' + o.fk.size + ' faktur' + (o.r ? ' · <span class="neg">retur ' + rpc(o.r) + '</span>' : "") +
+      esc(o.area || "–") + ' · ' + o.prods.size + ' produk · ' + o.fk.size + ' faktur' + (o.r ? ' · <span class="neg">retur ' + rp(o.r) + '</span>' : "") +
       '</div></div><div class="r-end"><b class="num">' + rp(o.v) + '</b><small class="num">' + fmt(o.q) + ' qty</small></div></button>').join("") + '</div>';
   }
   const rows = A.prods.filter(p => !q || String(p.produk).toLowerCase().includes(q)).sort((a, b) => b.v - a.v);
@@ -415,9 +430,27 @@ function salesList(){
 /* =====================================================================
    RENDER: LAPORAN YTD
    ===================================================================== */
-function ytdBasis(r){
-  const b = S.ytd.basis === "bulan";
-  return {t: b ? r.monthlyTarget : r.ytdTarget, s: b ? r.monthlySales : r.ytdSales, a: b ? r.monthlyAch : r.ytdAch, ly: b ? r.monthlyLastYear : r.ytdLastYear, g: b ? r.monthlyGrowth : r.ytdGrowth};
+const YTD_SORTS = [
+  ["ach_asc", "Ach bulan terendah"], ["ach_desc", "Ach bulan tertinggi"], ["achy_asc", "Ach YTD terendah"],
+  ["sales_desc", "Sales bulan terbanyak"], ["salesy_desc", "Sales YTD terbanyak"],
+  ["growth_asc", "Growth bulan terendah"], ["growthy_asc", "Growth YTD terendah"]
+];
+
+/* Tabel YTD. unit "money" = Rupiah (baris TOTAL), "qty" = jumlah barang (baris produk). */
+function ytdTable(rows, unit, clickable){
+  const val = unit === "money" ? (n => n == null ? "–" : fmt(n)) : fmtq;
+  const ach = (a, tg) => (tg == null || tg <= 0 || a == null || isNaN(a)) ? '<td class="num">–</td>' : '<td class="num t-' + lvl(a) + '">' + pct(a) + '</td>';
+  const gr = g => (g == null || isNaN(g)) ? '<td class="num">–</td>' : '<td class="num ' + (g < 0 ? "neg" : "pos") + '">' + sgn(g) + '</td>';
+  let h = '<div class="tscroll"><table class="ytd"><thead><tr><th rowspan="2" class="sticky">' + (unit === "money" ? "Total" : "Produk") + '</th>' +
+    '<th colspan="4" class="grp gs">Bulan ini</th><th colspan="4" class="grp gs">YTD</th><th colspan="2" class="grp gs">Tahun lalu</th></tr>' +
+    '<tr><th class="gs">Sales</th><th>Target</th><th>Ach</th><th>Growth</th><th class="gs">Sales</th><th>Target</th><th>Ach</th><th>Growth</th><th class="gs">Sales bulan</th><th>Sales YTD</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    h += '<tr' + (clickable ? ' data-act="ytdItem" data-i="' + r._i + '" style="cursor:pointer"' : "") + '><th scope="row" class="sticky">' + esc(r.produk) + (r.divisi ? '<span class="tag">' + esc(r.divisi) + '</span>' : "") + '</th>' +
+      '<td class="num gs">' + val(r.monthlySales) + '</td><td class="num">' + val(r.monthlyTarget) + '</td>' + ach(r.monthlyAch, r.monthlyTarget) + gr(r.monthlyGrowth) +
+      '<td class="num gs">' + val(r.ytdSales) + '</td><td class="num">' + val(r.ytdTarget) + '</td>' + ach(r.ytdAch, r.ytdTarget) + gr(r.ytdGrowth) +
+      '<td class="num gs">' + val(r.monthlyLastYear) + '</td><td class="num">' + val(r.ytdLastYear) + '</td></tr>';
+  });
+  return h + '</tbody></table></div>';
 }
 
 function ytdView(){
@@ -425,26 +458,17 @@ function ytdView(){
   if (y.loading) return skeleton();
   if (y.err) return errView(y.err);
   if (!y.data) return emptyView("Belum ada data YTD", "Belum ada Laporan YTD untuk " + monthLabel(y.month) + ". Jalankan scraping YTD di situs sales.");
-  const T = y.data.totals || {};
-  const card = (k, name) => {
-    const t = T[k]; if (!t) return "";
-    const b = S.ytd.basis === "bulan";
-    const ach = b ? t.monthlyAch : t.ytdAch, sl = b ? t.monthlySales : t.ytdSales, tg = b ? t.monthlyTarget : t.ytdTarget, g = b ? t.monthlyGrowth : t.ytdGrowth;
-    return '<div class="kpi"><div class="k">' + name + '</div><div class="v num">' + pct(ach) + '</div><div class="s num">' + rpc(sl) + ' / ' + rpc(tg) + '</div>' +
-      '<div class="meter"><i class="lvl-' + lvl(ach) + '" style="width:' + bar(ach) + '%"></i></div>' +
-      '<div class="s">vs tahun lalu <b class="' + (g < 0 ? "neg" : "pos") + '">' + sgn(g) + '</b></div></div>';
-  };
-  let h = '<div class="seg"><button data-act="basis" data-v="bulan" class="' + (y.basis === "bulan" ? "on" : "") + '">Bulan ini</button><button data-act="basis" data-v="ytd" class="' + (y.basis === "ytd" ? "on" : "") + '">YTD (Jan–' + MON3[+y.month.slice(5) - 1] + ')</button></div>';
-  if (T.GRAND){
-    const g = T.GRAND, b = y.basis === "bulan";
-    const ach = b ? g.monthlyAch : g.ytdAch;
-    h += '<div class="hero"><div class="k">Total pencapaian ' + (b ? "bulan ini" : "YTD") + '</div><div class="big num">' + pct(ach) + '</div><div class="s num">' +
-      rp(b ? g.monthlySales : g.ytdSales) + ' dari target ' + rp(b ? g.monthlyTarget : g.ytdTarget) + '</div></div>';
+  const T = y.data.totals || {}, g = T.GRAND;
+  let h = "";
+  if (g){
+    h += '<div class="hero2"><div><div class="k">Ach bulan ini</div><div class="big num">' + pct(g.monthlyAch) + '</div><div class="s num">Sales ' + rp(g.monthlySales) + '<br>Target ' + rp(g.monthlyTarget) + '</div></div>' +
+      '<div><div class="k">Ach YTD</div><div class="big num">' + pct(g.ytdAch) + '</div><div class="s num">Sales ' + rp(g.ytdSales) + '<br>Target ' + rp(g.ytdTarget) + '</div></div></div>';
   }
-  h += '<div class="kpis">' + card("DE", "Divisi DE") + card("DK", "Divisi DK") + '</div>';
-  h += '<div class="section">Per produk <small>satuan qty</small></div>' +
+  const tot = [["DE", T.DE], ["DK", T.DK], ["GRAND TOTAL", T.GRAND]].filter(x => x[1]).map(([n, r]) => Object.assign({produk: n}, r));
+  h += '<div class="section">Total <small>satuan Rupiah · geser tabel ke samping</small></div>' + ytdTable(tot, "money", false);
+  h += '<div class="section">Per produk <small>satuan qty · ketuk produk untuk detail</small></div>' +
     '<div class="chips"><button data-act="div" data-v="ALL" class="' + (y.div === "ALL" ? "on" : "") + '">Semua</button><button data-act="div" data-v="DE" class="' + (y.div === "DE" ? "on" : "") + '">DE</button><button data-act="div" data-v="DK" class="' + (y.div === "DK" ? "on" : "") + '">DK</button>' +
-    '<select data-bind="ysort" aria-label="Urutkan"><option value="ach_asc"' + (y.sort === "ach_asc" ? " selected" : "") + '>Ach terendah</option><option value="ach_desc"' + (y.sort === "ach_desc" ? " selected" : "") + '>Ach tertinggi</option><option value="sales_desc"' + (y.sort === "sales_desc" ? " selected" : "") + '>Sales terbanyak</option><option value="growth_asc"' + (y.sort === "growth_asc" ? " selected" : "") + '>Growth terendah</option></select></div>' +
+    '<select data-bind="ysort" aria-label="Urutkan">' + YTD_SORTS.map(([k, n]) => '<option value="' + k + '"' + (y.sort === k ? " selected" : "") + '>' + n + '</option>').join("") + '</select></div>' +
     '<input id="q" class="search" data-bind="yq" type="search" placeholder="Cari produk..." value="' + esc(y.q) + '">' +
     '<div id="list">' + ytdList() + '</div>';
   return h;
@@ -452,14 +476,16 @@ function ytdView(){
 
 function ytdRows(){
   const y = S.ytd, q = y.q.trim().toLowerCase();
-  let rows = (y.data.produk || []).map((r, i) => Object.assign({}, r, {_i: i})).filter(r => (y.div === "ALL" || r.divisi === y.div) && (!q || String(r.produk).toLowerCase().includes(q)));
-  const key = r => ytdBasis(r);
-  const hasT = r => (key(r).t || 0) > 0;
+  const rows = (y.data.produk || []).map((r, i) => Object.assign({}, r, {_i: i})).filter(r => (y.div === "ALL" || r.divisi === y.div) && (!q || String(r.produk).toLowerCase().includes(q)));
+  const hasT = r => (r.monthlyTarget || 0) > 0, hasTY = r => (r.ytdTarget || 0) > 0;
   const by = {
-    ach_asc: (a, b) => (hasT(b) - hasT(a)) || (key(a).a - key(b).a),
-    ach_desc: (a, b) => (hasT(b) - hasT(a)) || (key(b).a - key(a).a),
-    sales_desc: (a, b) => key(b).s - key(a).s,
-    growth_asc: (a, b) => (key(a).g || 0) - (key(b).g || 0)
+    ach_asc: (a, b) => (hasT(b) - hasT(a)) || (a.monthlyAch - b.monthlyAch),
+    ach_desc: (a, b) => (hasT(b) - hasT(a)) || (b.monthlyAch - a.monthlyAch),
+    achy_asc: (a, b) => (hasTY(b) - hasTY(a)) || (a.ytdAch - b.ytdAch),
+    sales_desc: (a, b) => (b.monthlySales || 0) - (a.monthlySales || 0),
+    salesy_desc: (a, b) => (b.ytdSales || 0) - (a.ytdSales || 0),
+    growth_asc: (a, b) => (a.monthlyGrowth || 0) - (b.monthlyGrowth || 0),
+    growthy_asc: (a, b) => (a.ytdGrowth || 0) - (b.ytdGrowth || 0)
   };
   return rows.sort(by[y.sort] || by.ach_asc);
 }
@@ -467,13 +493,7 @@ function ytdRows(){
 function ytdList(){
   const rows = ytdRows();
   if (!rows.length) return emptyView("Tidak ketemu", "Coba filter atau kata kunci lain.");
-  return '<div class="list">' + rows.map(r => {
-    const k = ytdBasis(r), has = (k.t || 0) > 0;
-    return '<button class="row" data-act="ytdItem" data-i="' + r._i + '"><div class="r-main"><div class="r-title">' + esc(r.produk) + '<span class="tag">' + esc(r.divisi) + '</span></div>' +
-      '<div class="r-sub num">' + fmtq(k.s) + ' / ' + fmtq(k.t) + ' qty · tahun lalu ' + fmtq(k.ly) + ' (' + sgn(k.g) + ')</div>' +
-      '<div class="meter"><i class="lvl-' + (has ? lvl(k.a) : "na") + '" style="width:' + (has ? bar(k.a) : 0) + '%"></i></div></div>' +
-      '<div class="r-end"><span class="pill ' + (has ? lvl(k.a) : "na") + ' num">' + (has ? pct(k.a, 0) : "no tgt") + '</span></div></button>';
-  }).join("") + '</div>';
+  return ytdTable(rows, "qty", true);
 }
 
 /* =====================================================================
@@ -495,7 +515,7 @@ function predView(){
   const ach = vt > 0 ? vs / vt * 100 : null;
   let h = '<div class="hero"><div class="k">Point · ' + esc(hd.nama || "") + '</div><div class="big num">' + (d.point == null ? "–" : String(d.point).replace(".", ",")) + '</div><div class="s">' +
     [hd.cabang, hd.area, hd.divisi].filter(Boolean).map(esc).join(" · ") + '</div></div>';
-  h += '<div class="kpis"><div class="kpi"><div class="k">Sales / target (nilai)</div><div class="v num">' + pct(ach) + '</div><div class="s num">' + rpc(vs) + ' / ' + rpc(vt) + '</div><div class="meter"><i class="lvl-' + lvl(ach) + '" style="width:' + bar(ach) + '%"></i></div></div>' +
+  h += '<div class="kpis"><div class="kpi"><div class="k">Sales / target (nilai)</div><div class="v num">' + pct(ach) + '</div><div class="s num">Sales ' + rp(vs) + '<br>Target ' + rp(vt) + '</div><div class="meter"><i class="lvl-' + lvl(ach) + '" style="width:' + bar(ach) + '%"></i></div></div>' +
     '<div class="kpi"><div class="k">Qty sales / target</div><div class="v num">' + fmt(qs) + '</div><div class="s num">dari ' + fmt(qt) + ' qty target</div></div></div>';
   h += '<div class="chips"><button data-act="hideZero" class="' + (p.hideZero ? "on" : "") + '">Sembunyikan target 0</button></div>';
   groups.forEach(g => {
@@ -505,7 +525,7 @@ function predView(){
       const has = (x.qty_target || 0) > 0, a = x.ach != null ? x.ach : (has ? x.qty_sales / x.qty_target * 100 : null);
       const mk = x.divprodid_new === "MAKLO";
       return '<div class="row" style="cursor:default"><div class="r-main"><div class="r-title">' + esc(x.namaproduk) + '<span class="tag' + (mk ? " mk" : "") + '">' + esc(x.divprodid_new || "") + '</span></div>' +
-        '<div class="r-sub num">' + fmt(x.qty_sales) + ' / ' + fmt(x.qty_target) + ' qty · ' + rpc(x.value_sales || 0) + ' / ' + rpc(x.value_target || 0) + '</div>' +
+        '<div class="r-sub num">' + fmt(x.qty_sales) + ' / ' + fmt(x.qty_target) + ' qty · ' + rp(x.value_sales || 0) + ' / ' + rp(x.value_target || 0) + '</div>' +
         '<div class="meter"><i class="lvl-' + (has ? lvl(a) : "na") + '" style="width:' + (has ? bar(a) : 0) + '%"></i></div></div>' +
         '<div class="r-end"><span class="pill ' + (has ? lvl(a) : "na") + ' num">' + (has ? pct(a, 0) : "no tgt") + '</span></div></div>';
     }).join("") + '</div>';
@@ -528,7 +548,7 @@ function sheetView(){
     const prods = [...o.prods.values()].sort((a, b) => b.v - a.v);
     const items = o.items.slice().sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
     body = '<h2>' + esc(o.outlet) + '</h2><div class="sub">' + esc(o.area || "") + (o.kode ? " · kode " + esc(o.kode) : "") + '</div>' +
-      '<div class="kpis"><div class="kpi"><div class="k">Penjualan</div><div class="v num">' + rpc(o.v) + '</div></div><div class="kpi"><div class="k">Qty</div><div class="v num">' + fmt(o.q) + '</div></div></div>' +
+      '<div class="kpis"><div class="kpi"><div class="k">Penjualan</div><div class="v num">' + rp(o.v) + '</div></div><div class="kpi"><div class="k">Qty</div><div class="v num">' + fmt(o.q) + '</div></div></div>' +
       '<div class="section">Per produk</div><table class="tbl num"><tr><th>Produk</th><th>Qty</th><th>Nilai</th></tr>' +
       prods.map(p => '<tr><td>' + esc(p.produk) + '</td><td>' + fmt(p.q) + '</td><td class="' + (p.v < 0 ? "neg" : "") + '">' + fmt(p.v) + '</td></tr>').join("") + '</table>' +
       '<div class="section">Transaksi <small>' + items.length + ' baris</small></div><table class="tbl num"><tr><th>Tgl / Faktur</th><th>Qty</th><th>Nilai</th></tr>' +
@@ -537,7 +557,7 @@ function sheetView(){
     const g = S.sales.agg.prods.find(x => String(x.produk).toUpperCase().trim() === sh.key); if (!g) return "";
     const os = [...g.outlets.values()].sort((a, b) => b.v - a.v);
     body = '<h2>' + esc(g.produk) + '</h2><div class="sub">' + os.length + ' outlet</div>' +
-      '<div class="kpis"><div class="kpi"><div class="k">Penjualan</div><div class="v num">' + rpc(g.v) + '</div></div><div class="kpi"><div class="k">Qty</div><div class="v num">' + fmt(g.q) + '</div></div></div>' +
+      '<div class="kpis"><div class="kpi"><div class="k">Penjualan</div><div class="v num">' + rp(g.v) + '</div></div><div class="kpi"><div class="k">Qty</div><div class="v num">' + fmt(g.q) + '</div></div></div>' +
       '<div class="section">Outlet pembeli</div><table class="tbl num"><tr><th>Outlet</th><th>Qty</th><th>Nilai</th></tr>' +
       os.map(o => '<tr><td>' + esc(o.name) + '</td><td>' + fmt(o.q) + '</td><td class="' + (o.v < 0 ? "neg" : "") + '">' + fmt(o.v) + '</td></tr>').join("") + '</table>';
   } else if (sh.type === "ytd"){
@@ -596,7 +616,6 @@ document.addEventListener("click", async e => {
       if (S.sales.docs) S.sales.agg = aggSales(S.sales.docs, v); return draw();
     case "outlet": return openSheet({type: "outlet", key: t.dataset.k});
     case "produk": return openSheet({type: "produk", key: t.dataset.k});
-    case "basis": S.ytd.basis = v; return draw();
     case "div": S.ytd.div = v; return draw();
     case "ytdItem": return openSheet({type: "ytd", i: +t.dataset.i});
     case "hideZero": S.pred.hideZero = !S.pred.hideZero; return draw();
